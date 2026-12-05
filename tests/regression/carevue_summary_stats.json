@@ -1,0 +1,1346 @@
+{
+  "code_metadata": {
+    "dataset_parents": {
+      "n_codes_with_dataset_parents": 12408,
+      "n_distinct_parents": 8898,
+      "n_parent_links": 12408,
+      "n_parents_absent_from_data": 8833,
+      "present": true
+    },
+    "description_length": {
+      "mean": 72.33,
+      "n": 38739,
+      "quantiles": {
+        "p1": 4.0,
+        "p25": 15.0,
+        "p5": 7.0,
+        "p50": 47.0,
+        "p75": 148.0,
+        "p95": 168.0,
+        "p99": 196.0
+      },
+      "std": 63.28
+    },
+    "n_codes": 38739,
+    "n_data_codes_missing_from_metadata": 0,
+    "n_metadata_codes_absent_from_data": 8833,
+    "n_with_description": 38739,
+    "n_with_parent_codes": 29189,
+    "ontology": {
+      "by_vocabulary": {
+        "APR-DRG": {
+          "keys_digest": "sha256:61a3c99c44be8fe472a2e36d8270f2418674a77acb01e57a53b3b264c2169f81",
+          "n_child_codes": 336,
+          "n_distinct_keys": 336,
+          "n_measurements": 10688,
+          "n_subjects": 9664,
+          "recognized": false
+        },
+        "CMS-DRG": {
+          "keys_digest": "sha256:4f9c6c6afc3de91ddd6ba1507aa1814dfd5bb0da3a004f12826ea9e22e65f383",
+          "n_child_codes": 412,
+          "n_distinct_keys": 412,
+          "n_measurements": 25386,
+          "n_subjects": 22366,
+          "recognized": false
+        },
+        "CPT4": {
+          "keys_digest": "sha256:bd281c0eec62a659e9be49bea32ac2e7aaa6ebeb4f022e913418c86f3d6e4c68",
+          "n_child_codes": 712,
+          "n_distinct_keys": 712,
+          "n_measurements": 62876,
+          "n_subjects": 12251,
+          "recognized": true
+        },
+        "Gender": {
+          "keys_digest": "sha256:e4b45da6fe1dc80b451f36d47db88ec674acc85ccd94f710db905a0aa75b53ca",
+          "n_child_codes": 2,
+          "n_distinct_keys": 2,
+          "n_measurements": 23692,
+          "n_subjects": 23692,
+          "recognized": true
+        },
+        "ICD9CM": {
+          "keys_digest": "sha256:736127134bfeb7c8c1048b12d9b4cd441a8984b09d2d282ea536d1e1c82fb028",
+          "n_child_codes": 5053,
+          "n_distinct_keys": 6887,
+          "n_measurements": 225319,
+          "n_subjects": 23691,
+          "recognized": true
+        },
+        "ICD9Proc": {
+          "keys_digest": "sha256:f6ff70ad77ee486b9640d139e7a7a25f00a34ef1184abf7bd13c85da71a96e7b",
+          "n_child_codes": 1582,
+          "n_distinct_keys": 2146,
+          "n_measurements": 109218,
+          "n_subjects": 21860,
+          "recognized": true
+        },
+        "LOINC": {
+          "keys_digest": "sha256:0cac86501323df0200bd361aebb9e4abf37a7703d5e0d17b8c2b586b139b307a",
+          "n_child_codes": 1099,
+          "n_distinct_keys": 572,
+          "n_measurements": 10293404,
+          "n_subjects": 23411,
+          "numeric": {
+            "mean": 78.632,
+            "n_finite": 9460508,
+            "std": 5862.74
+          },
+          "recognized": true
+        },
+        "MS-DRG": {
+          "keys_digest": "sha256:9fbc7b5a66d2efcd90d83e7b38b8ab72e5cd55e465e83feca7aaefbac457a048",
+          "n_child_codes": 236,
+          "n_distinct_keys": 236,
+          "n_measurements": 1466,
+          "n_subjects": 1414,
+          "recognized": false
+        },
+        "NDC": {
+          "keys_digest": "sha256:30348e4802496fa2392c290949ba69c0275f9d4e823a72583d4bb764fd7c7de9",
+          "n_child_codes": 12742,
+          "n_distinct_keys": 3126,
+          "n_measurements": 2235455,
+          "n_subjects": 16892,
+          "numeric": {
+            "mean": 426.2,
+            "n_finite": 1069103,
+            "std": 99712.1
+          },
+          "recognized": true
+        }
+      },
+      "coverage": {
+        "frac_measurements_mapped": 0.0644947,
+        "frac_observed_codes_with_parents": 0.595499,
+        "n_measurements_mapped": 12987504,
+        "n_measurements_unmapped": 188385576,
+        "n_observed_codes": 29906,
+        "n_observed_codes_with_parents": 17809,
+        "n_observed_codes_without_parents": 12097
+      },
+      "n_codes_in_multiple_vocabularies": 0,
+      "n_codes_with_parents": 22174,
+      "n_distinct_parents": 14429,
+      "n_parent_links": 41991,
+      "n_parents_without_vocabulary": 0,
+      "n_vocabularies": 9,
+      "n_vocabularies_recognized": 6,
+      "parents_per_code": {
+        "mean": 1.0839,
+        "n": 38739,
+        "quantiles": {
+          "p1": 0.0,
+          "p25": 0.0,
+          "p5": 0.0,
+          "p50": 1.0,
+          "p75": 2.0,
+          "p95": 3.0,
+          "p99": 6.0
+        },
+        "std": 1.3592
+      },
+      "present": true,
+      "vocabularies_per_code": {
+        "mean": 0.5724,
+        "n": 38739,
+        "quantiles": {
+          "p1": 0.0,
+          "p25": 0.0,
+          "p5": 0.0,
+          "p50": 1.0,
+          "p75": 1.0,
+          "p95": 1.0,
+          "p99": 1.0
+        },
+        "std": 0.4947
+      }
+    },
+    "present": true,
+    "vocabulary_digest": "sha256:76b701b6cc84a9f2c072f30e52dde6b0945014397607835f5370de204f6c8aa7"
+  },
+  "codes": {
+    "concentration": {
+      "frac_measurements_in_top_10": 0.115579,
+      "frac_measurements_in_top_100": 0.484563,
+      "frac_measurements_in_top_1000": 0.966696,
+      "n_codes_covering_50pct": 108,
+      "n_codes_covering_90pct": 537,
+      "n_codes_covering_99pct": 1832
+    },
+    "digests": {
+      "alphabetical": "sha256:84fdac34d74f2de952c353ea66f70550cc25bd1bccb1ecdf361597f2cb02d059",
+      "by_measurement_frequency": "sha256:838e7101efde055664ca92c213c0922a93fe7f39721b648d6b9b9bde3f9ff091",
+      "by_subject_frequency": "sha256:d7e1b085cffde1df9646dcc9f3c718f26240803633318da906e78b026fdf52dc",
+      "numeric_moments": {
+        "digest": "sha256:1375453ad48e61833fdf691d93b76172000268b3ba78e19df8b6ce278f61c308",
+        "n_codes": 2616
+      },
+      "thresholded": {
+        "100": {
+          "alphabetical": "sha256:142ceb1097829246954e7a5a15a12581aa61dd2093e3226940d68b69facb0cbf",
+          "by_measurement_frequency": "sha256:35c3f7f59e51cd1be498cfc07463a2c17ec04094ac1164dd374375116b6b93a4",
+          "by_subject_frequency": "sha256:a4615fb359c3e010d85d76b429c3f1b54c70f1db3ff6fd10871bd06d34cb91db",
+          "n_codes": 3963
+        },
+        "1000": {
+          "alphabetical": "sha256:37578ecb766b3d83365a74bc6b8436e82a36f42fb4d8896801d8ba545fc68bcf",
+          "by_measurement_frequency": "sha256:96dc2d060069f970567509917ed1b00ca8cdf1d6d37931d5947484e6461c6448",
+          "by_subject_frequency": "sha256:0e3bc38d724855fe67d89b64e675278737c8ee6cbd12b6e7429772aa6c9bdd78",
+          "n_codes": 1546
+        },
+        "20": {
+          "alphabetical": "sha256:dd45cec6124078a7cbd73b63d4594f32c2735fe8874cbe5c98de76ef01d8d556",
+          "by_measurement_frequency": "sha256:f68bfa2f85b1f98ee2f76de47dc45511def95974fba13986d1210d5ba5df87c1",
+          "by_subject_frequency": "sha256:e496c798f23455aff0a6c29ff0d004595e983c2ae5011c57ae730a840520fba3",
+          "n_codes": 6969
+        }
+      }
+    },
+    "n_codes_below_min_cell_size": 22937,
+    "n_unique_codes": 29906,
+    "occurrence": {
+      "n_measurements": {
+        "mean": 6730.0,
+        "n": 29906,
+        "quantiles": {
+          "p1": 1.0,
+          "p25": 1.0,
+          "p5": 1.0,
+          "p50": 6.0,
+          "p75": 39.0,
+          "p95": 4027.5,
+          "p99": 185497.0
+        },
+        "std": 71070.0
+      },
+      "n_subjects": {
+        "mean": 299.1,
+        "n": 29906,
+        "quantiles": {
+          "p1": 1.0,
+          "p25": 1.0,
+          "p5": 1.0,
+          "p50": 2.0,
+          "p75": 16.0,
+          "p95": 1050.75,
+          "p99": 8911.85
+        },
+        "std": 1541.4
+      }
+    }
+  },
+  "config": {
+    "code_metadata_only_digests": true,
+    "dataset_digest": "files",
+    "digest_subject_thresholds": [
+      20,
+      100,
+      1000
+    ],
+    "emit_ontology_keys": false,
+    "min_cell_size": 20,
+    "min_numeric_cell_size": 20,
+    "moment_digest_sig_digits": 6,
+    "numeric_detail": "moments",
+    "quantiles": [
+      0.01,
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95,
+      0.99
+    ]
+  },
+  "counts": {
+    "n_events": 6305222,
+    "n_measurements": 201373080,
+    "n_static_measurements": 23692,
+    "n_subjects": 23692,
+    "n_subjects_with_birth": 23692,
+    "n_subjects_with_death": 8934,
+    "n_subjects_with_static": 23692,
+    "n_unique_codes": 29906,
+    "numeric": {
+      "mean": 78.833,
+      "n_finite": 102298180,
+      "n_infinite": 0,
+      "n_nan": 7,
+      "n_negative": 377724,
+      "n_present": 102298187,
+      "n_zero": 1925635,
+      "std": 10350.6
+    },
+    "quality": {
+      "n_empty_code": 0,
+      "n_null_code": 0,
+      "n_null_subject_id": 0
+    }
+  },
+  "dataset": {
+    "created_at": "2026-12-05T22:47:10.076256+00:00",
+    "dataset_name": "MIMIC-III-CareVue",
+    "dataset_version": "1.4:0.1.0",
+    "etl_name": "MEDS_transforms",
+    "etl_version": "0.7.4",
+    "meds_version": "0.4.1",
+    "other_extension_columns": [
+      "source_block",
+      "drg_severity",
+      "drg_mortality",
+      "ordercategorydescription",
+      "statusdescription"
+    ],
+    "present": true,
+    "raw_source_id_columns": [
+      "hadm_id",
+      "icustay_id",
+      "order_id",
+      "link_order_id"
+    ],
+    "sumeds_enrichment": {
+      "athena": false,
+      "coverage": {
+        "codes": 38739,
+        "described": [
+          38739,
+          38739
+        ],
+        "with_parent_codes": [
+          29187,
+          29189
+        ]
+      },
+      "enriched": true,
+      "enriched_at": "2026-12-05T22:48:22Z",
+      "ontology_source": "rvandewater/sumeds-ontologies@v0.2.0",
+      "options": {
+        "child_codes": false,
+        "child_depth": 3,
+        "exclude_self_parent_code": false,
+        "loinc_hierarchy": false,
+        "packs": true,
+        "parent_codes": true,
+        "sibling_codes": false
+      },
+      "rules": "MIMIC-III",
+      "rules_sha256": "0aa1d91a5c89d21be5729215f75a383883f212b158361871185a0ac6c67ac992",
+      "sumeds_version": "0.6.11"
+    }
+  },
+  "dataset_digest": {
+    "by_file": {
+      "data/held_out/0.parquet": "sha256:f2c68955bc9c1c7bca24df217e92bb9c6475012aebb0d992e0ae405b1dd1a8e2",
+      "data/held_out/1.parquet": "sha256:fb8fc3f684e8c17013de68fd88ff6d4a38d2266aaa03b2bf5e44242518c86aa4",
+      "data/held_out/2.parquet": "sha256:52e0c10ac76a3fe0559c1cedae70da6b17142eadcc26a4b427ec9df1defb97d3",
+      "data/train/0.parquet": "sha256:0f8772d9adf5de3c540f17fe4c0199e843f9b487113ef57168dbb3291b026c29",
+      "data/train/1.parquet": "sha256:ae500bc44f9b5b6817419367213d40cbba1a0d87a3981e73a4a932febba85e07",
+      "data/train/10.parquet": "sha256:cc9770863a6f1f788891f6629d2bb5fd35bc4d969911d65ac9402732f04c9e5d",
+      "data/train/11.parquet": "sha256:1c09751c9e3d70625dbabd712979e8ca91599dccacc5ef8eca659f580713d4e0",
+      "data/train/12.parquet": "sha256:bc890b95e9cd4f870869bba79ce8ab614c3b23c82514d1715a29581159f353a9",
+      "data/train/13.parquet": "sha256:45d2bca9b14e0924c46815ce00578d89f0faf2ce1ad01ea163c90b6c6ae52283",
+      "data/train/14.parquet": "sha256:5b7c31d6143b63d16189b89d4a26dd6e8deaef8e920e3921300e0adfdc4bc8ac",
+      "data/train/15.parquet": "sha256:c9325a4b2e0d1968171e6bdf91522ee511c11dad418fa45b3590ce4b6791ca81",
+      "data/train/16.parquet": "sha256:6b2b2aba6f2c89f2e67a90c0879ace91083ad9a70db319be0122895d1bb45180",
+      "data/train/17.parquet": "sha256:898e419d3348104e28737549420ec1b140b47a4f14c8fb910d05df37e54394c0",
+      "data/train/18.parquet": "sha256:58b6737517f16dc85b273f59c32257be35e426f2fbf53ad41c9cf3f74e82af46",
+      "data/train/2.parquet": "sha256:a5dea7e57695b5ad2ee5e6d2635ed3ed14bd2f326e23dbfbe643d1bda17b7327",
+      "data/train/3.parquet": "sha256:964939bbebc083a9adee484e843462d604254efd50b598ee8fc32e311e0afea6",
+      "data/train/4.parquet": "sha256:beb960cb149a4bdf87ef95c0d72975b3b08f53d3197b31f22873e5f90ce322b4",
+      "data/train/5.parquet": "sha256:22d23bd29f703c2a8fb6258532712868497f5e51fb640681935aa004fe81b751",
+      "data/train/6.parquet": "sha256:d4a8a9c7b812f24098c0358a5a5d21a379a780b5da80fb1a7d4dbbfbc6174a1d",
+      "data/train/7.parquet": "sha256:76e28a45f5413fbd305dde9e490e339339860356fdd81503376f0ec9221a008b",
+      "data/train/8.parquet": "sha256:74210bfaa19107e8bd639a5ff04c637a4643fe06ced484c43cd9fbaf4e9c4a14",
+      "data/train/9.parquet": "sha256:fba6fa3d4487afe8daf8fe433dc7300e116d04660e2d1e3ae76e5544e722062d",
+      "data/tuning/0.parquet": "sha256:413161df9f7c6d4b3a3d997040ab7a279974a2278e7f996bcf3b0487f33b3908",
+      "data/tuning/1.parquet": "sha256:9b796f2e3bf9dd835b9ff5dca820cd426e78c55ac43eab8c572289b026364f2f",
+      "data/tuning/2.parquet": "sha256:f4f97209b4a020cbf394113437173388016bcf811810b5f91e5dee308a26bd46",
+      "metadata/codes.parquet": "sha256:11946c70878fcb9c01faf4eb0e35c11e24dc6d53a63d44e7a428a467cb0755f6",
+      "metadata/dataset.json": "sha256:a7ee4bfa2052c4f4143356e7e42970f04845f4064fc4a487b446977f53c92692",
+      "metadata/subject_splits.parquet": "sha256:d188c0db77bc061d64c10fd823890b880bc229544291ae2841af79edc4e4ccd2"
+    },
+    "code_metadata": "sha256:afa0ce567e35261e79d650054c9f03801fba93989c9989a138591fa71d20e486",
+    "combined": "sha256:912a59d1e0e6f61d767030f56c17b895eb18d2df21f07669457b40b03cd89ecf",
+    "data": {
+      "digest": "sha256:fed9960449536d415bef9f3ba720b371b5bd21ffc7d35a80c2bc93be0884176f",
+      "n_files": 25
+    },
+    "dataset_metadata": "sha256:d73710ffa5b3d71b2b811d750113f8657d9cbfb34e6804e2d70ca8afa4849c56",
+    "method": "files",
+    "n_files": 28,
+    "subject_splits": "sha256:3c8269e2e99dd4c2d6a05ed715411f82c5d16f689df0b4caaaec2378e78ffb1d"
+  },
+  "extracted_at": "2026-12-05T22:49:56.740490",
+  "layout": {
+    "code_metadata_columns": {
+      "code": "String",
+      "code_template": "String",
+      "concept_code": "String",
+      "concept_id": "Int64",
+      "description": "String",
+      "domain_id": "String",
+      "parent_codes": "List(String)",
+      "parent_names": "Map(String, String)",
+      "standard_concept": "String",
+      "unit": "String",
+      "unit_source_value": "String",
+      "vocabulary_id": "String"
+    },
+    "column_dtype_conflicts": {},
+    "column_presence": {
+      "code": 25,
+      "drg_mortality": 25,
+      "drg_severity": 25,
+      "hadm_id": 25,
+      "icustay_id": 25,
+      "link_order_id": 25,
+      "numeric_value": 25,
+      "order_id": 25,
+      "ordercategorydescription": 25,
+      "source_block": 25,
+      "statusdescription": 25,
+      "subject_id": 25,
+      "text_value": 25,
+      "time": 25
+    },
+    "data_columns": {
+      "code": "String",
+      "drg_mortality": "Int64",
+      "drg_severity": "Int64",
+      "hadm_id": "String",
+      "icustay_id": "String",
+      "link_order_id": "String",
+      "numeric_value": "Float32",
+      "order_id": "String",
+      "ordercategorydescription": "String",
+      "source_block": "String",
+      "statusdescription": "String",
+      "subject_id": "Int64",
+      "text_value": "String",
+      "time": "Datetime(time_unit='us', time_zone=None)"
+    },
+    "extra_data_columns": [
+      "drg_mortality",
+      "drg_severity",
+      "hadm_id",
+      "icustay_id",
+      "link_order_id",
+      "order_id",
+      "ordercategorydescription",
+      "source_block",
+      "statusdescription",
+      "text_value"
+    ],
+    "has_code_metadata": true,
+    "has_dataset_metadata": true,
+    "has_subject_splits": true,
+    "missing_core_columns": [],
+    "n_data_shards": 25,
+    "shard_names": [
+      "held_out/0",
+      "held_out/1",
+      "held_out/2",
+      "train/0",
+      "train/1",
+      "train/10",
+      "train/11",
+      "train/12",
+      "train/13",
+      "train/14",
+      "train/15",
+      "train/16",
+      "train/17",
+      "train/18",
+      "train/2",
+      "train/3",
+      "train/4",
+      "train/5",
+      "train/6",
+      "train/7",
+      "train/8",
+      "train/9",
+      "tuning/0",
+      "tuning/1",
+      "tuning/2"
+    ],
+    "shard_names_digest": "sha256:7798522226b58119b6a0f20b8360e5d487dad84d8974c792c84ba1bea18ff674"
+  },
+  "meds_summary_stats_version": "0.1.0",
+  "per_subject": {
+    "age_years": {
+      "mean": 42.78,
+      "n": 23692,
+      "quantiles": {
+        "p1": 0.00273785,
+        "p25": 0.0159419,
+        "p5": 0.00392548,
+        "p50": 52.3876,
+        "p75": 73.2061,
+        "p95": 87.0207,
+        "p99": 90.0
+      },
+      "std": 33.59
+    },
+    "follow_up_days": {
+      "mean": 56.8,
+      "n": 23692,
+      "quantiles": {
+        "p1": 0.673611,
+        "p25": 4.04223,
+        "p5": 1.86041,
+        "p50": 8.91528,
+        "p75": 23.3079,
+        "p95": 185.819,
+        "p99": 1152.28
+      },
+      "std": 391.4
+    },
+    "measurements_per_day": {
+      "mean": 444.4,
+      "n": 23692,
+      "quantiles": {
+        "p1": 6.00941,
+        "p25": 90.2926,
+        "p5": 20.5165,
+        "p50": 335.016,
+        "p75": 632.777,
+        "p95": 1357.94,
+        "p99": 1946.54
+      },
+      "std": 438.4
+    },
+    "n_events": {
+      "mean": 266.1,
+      "n": 23692,
+      "quantiles": {
+        "p1": 10.0,
+        "p25": 52.0,
+        "p5": 12.0,
+        "p50": 115.0,
+        "p75": 274.0,
+        "p95": 1076.0,
+        "p99": 2294.27
+      },
+      "std": 448.0
+    },
+    "n_measurements": {
+      "mean": 8500.0,
+      "n": 23692,
+      "quantiles": {
+        "p1": 60.0,
+        "p25": 1115.75,
+        "p5": 87.0,
+        "p50": 3185.0,
+        "p75": 8238.5,
+        "p95": 36763.0,
+        "p99": 81582.1
+      },
+      "std": 16059.0
+    },
+    "n_unique_codes": {
+      "mean": 377.52,
+      "n": 23692,
+      "quantiles": {
+        "p1": 55.0,
+        "p25": 223.0,
+        "p5": 83.0,
+        "p50": 355.0,
+        "p75": 517.0,
+        "p95": 746.0,
+        "p99": 964.0
+      },
+      "std": 210.86
+    },
+    "span_days": {
+      "mean": 18501.0,
+      "n": 23692,
+      "quantiles": {
+        "p1": 1.73202,
+        "p25": 11.0,
+        "p5": 2.56181,
+        "p50": 19335.9,
+        "p75": 27161.1,
+        "p95": 32349.0,
+        "p99": 109984.0
+      },
+      "std": 21074.0
+    }
+  },
+  "splits": {
+    "by_split": {
+      "held_out": {
+        "n_measurements": 20430733,
+        "n_subjects": 2369
+      },
+      "train": {
+        "n_measurements": 160857268,
+        "n_subjects": 18954
+      },
+      "tuning": {
+        "n_measurements": 20085079,
+        "n_subjects": 2369
+      }
+    },
+    "n_splits": 3,
+    "n_subjects_in_data_without_split": 0,
+    "n_subjects_in_splits_without_data": 0,
+    "present": true
+  },
+  "stats_schema_version": 3,
+  "time": {
+    "by_year": {
+      "2020": {
+        "n_measurements": 34,
+        "n_subjects": 34
+      },
+      "2021": {
+        "n_measurements": 40,
+        "n_subjects": 40
+      },
+      "2022": {
+        "n_measurements": 31,
+        "n_subjects": 31
+      },
+      "2023": {
+        "n_measurements": 37,
+        "n_subjects": 37
+      },
+      "2024": {
+        "n_measurements": 38,
+        "n_subjects": 38
+      },
+      "2025": {
+        "n_measurements": 43,
+        "n_subjects": 43
+      },
+      "2026": {
+        "n_measurements": 52,
+        "n_subjects": 51
+      },
+      "2027": {
+        "n_measurements": 46,
+        "n_subjects": 46
+      },
+      "2028": {
+        "n_measurements": 59,
+        "n_subjects": 59
+      },
+      "2029": {
+        "n_measurements": 57,
+        "n_subjects": 57
+      },
+      "2030": {
+        "n_measurements": 66,
+        "n_subjects": 66
+      },
+      "2031": {
+        "n_measurements": 65,
+        "n_subjects": 65
+      },
+      "2032": {
+        "n_measurements": 61,
+        "n_subjects": 61
+      },
+      "2033": {
+        "n_measurements": 70,
+        "n_subjects": 70
+      },
+      "2034": {
+        "n_measurements": 74,
+        "n_subjects": 74
+      },
+      "2035": {
+        "n_measurements": 54,
+        "n_subjects": 54
+      },
+      "2036": {
+        "n_measurements": 79,
+        "n_subjects": 79
+      },
+      "2037": {
+        "n_measurements": 75,
+        "n_subjects": 75
+      },
+      "2038": {
+        "n_measurements": 85,
+        "n_subjects": 85
+      },
+      "2039": {
+        "n_measurements": 100,
+        "n_subjects": 100
+      },
+      "2040": {
+        "n_measurements": 88,
+        "n_subjects": 88
+      },
+      "2041": {
+        "n_measurements": 77,
+        "n_subjects": 77
+      },
+      "2042": {
+        "n_measurements": 89,
+        "n_subjects": 89
+      },
+      "2043": {
+        "n_measurements": 83,
+        "n_subjects": 83
+      },
+      "2044": {
+        "n_measurements": 98,
+        "n_subjects": 98
+      },
+      "2045": {
+        "n_measurements": 103,
+        "n_subjects": 103
+      },
+      "2046": {
+        "n_measurements": 128,
+        "n_subjects": 128
+      },
+      "2047": {
+        "n_measurements": 95,
+        "n_subjects": 95
+      },
+      "2048": {
+        "n_measurements": 103,
+        "n_subjects": 103
+      },
+      "2049": {
+        "n_measurements": 110,
+        "n_subjects": 110
+      },
+      "2050": {
+        "n_measurements": 120,
+        "n_subjects": 120
+      },
+      "2051": {
+        "n_measurements": 132,
+        "n_subjects": 132
+      },
+      "2052": {
+        "n_measurements": 109,
+        "n_subjects": 109
+      },
+      "2053": {
+        "n_measurements": 99,
+        "n_subjects": 99
+      },
+      "2054": {
+        "n_measurements": 128,
+        "n_subjects": 128
+      },
+      "2055": {
+        "n_measurements": 132,
+        "n_subjects": 132
+      },
+      "2056": {
+        "n_measurements": 146,
+        "n_subjects": 146
+      },
+      "2057": {
+        "n_measurements": 130,
+        "n_subjects": 130
+      },
+      "2058": {
+        "n_measurements": 133,
+        "n_subjects": 133
+      },
+      "2059": {
+        "n_measurements": 136,
+        "n_subjects": 136
+      },
+      "2060": {
+        "n_measurements": 132,
+        "n_subjects": 132
+      },
+      "2061": {
+        "n_measurements": 134,
+        "n_subjects": 134
+      },
+      "2062": {
+        "n_measurements": 146,
+        "n_subjects": 146
+      },
+      "2063": {
+        "n_measurements": 123,
+        "n_subjects": 123
+      },
+      "2064": {
+        "n_measurements": 150,
+        "n_subjects": 150
+      },
+      "2065": {
+        "n_measurements": 112,
+        "n_subjects": 112
+      },
+      "2066": {
+        "n_measurements": 132,
+        "n_subjects": 132
+      },
+      "2067": {
+        "n_measurements": 133,
+        "n_subjects": 133
+      },
+      "2068": {
+        "n_measurements": 125,
+        "n_subjects": 125
+      },
+      "2069": {
+        "n_measurements": 150,
+        "n_subjects": 150
+      },
+      "2070": {
+        "n_measurements": 143,
+        "n_subjects": 143
+      },
+      "2071": {
+        "n_measurements": 138,
+        "n_subjects": 138
+      },
+      "2072": {
+        "n_measurements": 140,
+        "n_subjects": 140
+      },
+      "2073": {
+        "n_measurements": 138,
+        "n_subjects": 138
+      },
+      "2074": {
+        "n_measurements": 158,
+        "n_subjects": 158
+      },
+      "2075": {
+        "n_measurements": 137,
+        "n_subjects": 137
+      },
+      "2076": {
+        "n_measurements": 138,
+        "n_subjects": 138
+      },
+      "2077": {
+        "n_measurements": 150,
+        "n_subjects": 150
+      },
+      "2078": {
+        "n_measurements": 147,
+        "n_subjects": 147
+      },
+      "2079": {
+        "n_measurements": 134,
+        "n_subjects": 134
+      },
+      "2080": {
+        "n_measurements": 129,
+        "n_subjects": 129
+      },
+      "2081": {
+        "n_measurements": 126,
+        "n_subjects": 126
+      },
+      "2082": {
+        "n_measurements": 170,
+        "n_subjects": 170
+      },
+      "2083": {
+        "n_measurements": 150,
+        "n_subjects": 150
+      },
+      "2084": {
+        "n_measurements": 152,
+        "n_subjects": 152
+      },
+      "2085": {
+        "n_measurements": 159,
+        "n_subjects": 159
+      },
+      "2086": {
+        "n_measurements": 133,
+        "n_subjects": 133
+      },
+      "2087": {
+        "n_measurements": 168,
+        "n_subjects": 168
+      },
+      "2088": {
+        "n_measurements": 155,
+        "n_subjects": 155
+      },
+      "2089": {
+        "n_measurements": 163,
+        "n_subjects": 163
+      },
+      "2090": {
+        "n_measurements": 164,
+        "n_subjects": 164
+      },
+      "2091": {
+        "n_measurements": 156,
+        "n_subjects": 156
+      },
+      "2092": {
+        "n_measurements": 165,
+        "n_subjects": 165
+      },
+      "2093": {
+        "n_measurements": 170,
+        "n_subjects": 170
+      },
+      "2094": {
+        "n_measurements": 127,
+        "n_subjects": 127
+      },
+      "2095": {
+        "n_measurements": 143,
+        "n_subjects": 143
+      },
+      "2096": {
+        "n_measurements": 170,
+        "n_subjects": 170
+      },
+      "2097": {
+        "n_measurements": 150,
+        "n_subjects": 150
+      },
+      "2098": {
+        "n_measurements": 147,
+        "n_subjects": 147
+      },
+      "2099": {
+        "n_measurements": 144,
+        "n_subjects": 144
+      },
+      "2100": {
+        "n_measurements": 575382,
+        "n_subjects": 249
+      },
+      "2101": {
+        "n_measurements": 1650134,
+        "n_subjects": 406
+      },
+      "2102": {
+        "n_measurements": 1969330,
+        "n_subjects": 422
+      },
+      "2103": {
+        "n_measurements": 2163379,
+        "n_subjects": 447
+      },
+      "2104": {
+        "n_measurements": 2030552,
+        "n_subjects": 399
+      },
+      "2105": {
+        "n_measurements": 1645498,
+        "n_subjects": 390
+      },
+      "2106": {
+        "n_measurements": 1865424,
+        "n_subjects": 445
+      },
+      "2107": {
+        "n_measurements": 1754411,
+        "n_subjects": 425
+      },
+      "2108": {
+        "n_measurements": 2044029,
+        "n_subjects": 453
+      },
+      "2109": {
+        "n_measurements": 1618918,
+        "n_subjects": 442
+      },
+      "2110": {
+        "n_measurements": 2470859,
+        "n_subjects": 440
+      },
+      "2111": {
+        "n_measurements": 1845791,
+        "n_subjects": 433
+      },
+      "2112": {
+        "n_measurements": 1875113,
+        "n_subjects": 434
+      },
+      "2113": {
+        "n_measurements": 1761450,
+        "n_subjects": 440
+      },
+      "2114": {
+        "n_measurements": 2340170,
+        "n_subjects": 463
+      },
+      "2115": {
+        "n_measurements": 2015652,
+        "n_subjects": 451
+      },
+      "2116": {
+        "n_measurements": 1888837,
+        "n_subjects": 444
+      },
+      "2117": {
+        "n_measurements": 2225171,
+        "n_subjects": 437
+      },
+      "2118": {
+        "n_measurements": 1537049,
+        "n_subjects": 417
+      },
+      "2119": {
+        "n_measurements": 1794251,
+        "n_subjects": 423
+      },
+      "2120": {
+        "n_measurements": 1723199,
+        "n_subjects": 426
+      },
+      "2121": {
+        "n_measurements": 2151596,
+        "n_subjects": 447
+      },
+      "2122": {
+        "n_measurements": 2179789,
+        "n_subjects": 429
+      },
+      "2123": {
+        "n_measurements": 1878872,
+        "n_subjects": 432
+      },
+      "2124": {
+        "n_measurements": 1948996,
+        "n_subjects": 410
+      },
+      "2125": {
+        "n_measurements": 2173051,
+        "n_subjects": 358
+      },
+      "2126": {
+        "n_measurements": 2008357,
+        "n_subjects": 404
+      },
+      "2127": {
+        "n_measurements": 2050185,
+        "n_subjects": 400
+      },
+      "2128": {
+        "n_measurements": 2311071,
+        "n_subjects": 418
+      },
+      "2129": {
+        "n_measurements": 2467528,
+        "n_subjects": 428
+      },
+      "2130": {
+        "n_measurements": 2254769,
+        "n_subjects": 421
+      },
+      "2131": {
+        "n_measurements": 2327680,
+        "n_subjects": 399
+      },
+      "2132": {
+        "n_measurements": 2803941,
+        "n_subjects": 395
+      },
+      "2133": {
+        "n_measurements": 2567683,
+        "n_subjects": 407
+      },
+      "2134": {
+        "n_measurements": 1706085,
+        "n_subjects": 382
+      },
+      "2135": {
+        "n_measurements": 1578565,
+        "n_subjects": 377
+      },
+      "2136": {
+        "n_measurements": 2496022,
+        "n_subjects": 393
+      },
+      "2137": {
+        "n_measurements": 1922385,
+        "n_subjects": 419
+      },
+      "2138": {
+        "n_measurements": 1590199,
+        "n_subjects": 374
+      },
+      "2139": {
+        "n_measurements": 2015574,
+        "n_subjects": 364
+      },
+      "2140": {
+        "n_measurements": 1674940,
+        "n_subjects": 376
+      },
+      "2141": {
+        "n_measurements": 1972950,
+        "n_subjects": 359
+      },
+      "2142": {
+        "n_measurements": 2125310,
+        "n_subjects": 360
+      },
+      "2143": {
+        "n_measurements": 1876284,
+        "n_subjects": 354
+      },
+      "2144": {
+        "n_measurements": 1915001,
+        "n_subjects": 330
+      },
+      "2145": {
+        "n_measurements": 2111168,
+        "n_subjects": 357
+      },
+      "2146": {
+        "n_measurements": 1764195,
+        "n_subjects": 321
+      },
+      "2147": {
+        "n_measurements": 1894469,
+        "n_subjects": 315
+      },
+      "2148": {
+        "n_measurements": 2390412,
+        "n_subjects": 350
+      },
+      "2149": {
+        "n_measurements": 1580385,
+        "n_subjects": 307
+      },
+      "2150": {
+        "n_measurements": 1593610,
+        "n_subjects": 297
+      },
+      "2151": {
+        "n_measurements": 2039051,
+        "n_subjects": 319
+      },
+      "2152": {
+        "n_measurements": 2041722,
+        "n_subjects": 321
+      },
+      "2153": {
+        "n_measurements": 1910977,
+        "n_subjects": 325
+      },
+      "2154": {
+        "n_measurements": 1921685,
+        "n_subjects": 346
+      },
+      "2155": {
+        "n_measurements": 1457356,
+        "n_subjects": 312
+      },
+      "2156": {
+        "n_measurements": 1891939,
+        "n_subjects": 334
+      },
+      "2157": {
+        "n_measurements": 2039921,
+        "n_subjects": 324
+      },
+      "2158": {
+        "n_measurements": 2165869,
+        "n_subjects": 318
+      },
+      "2159": {
+        "n_measurements": 2229059,
+        "n_subjects": 349
+      },
+      "2160": {
+        "n_measurements": 1721739,
+        "n_subjects": 327
+      },
+      "2161": {
+        "n_measurements": 2201304,
+        "n_subjects": 340
+      },
+      "2162": {
+        "n_measurements": 1965479,
+        "n_subjects": 305
+      },
+      "2163": {
+        "n_measurements": 1982315,
+        "n_subjects": 331
+      },
+      "2164": {
+        "n_measurements": 2104453,
+        "n_subjects": 319
+      },
+      "2165": {
+        "n_measurements": 1981552,
+        "n_subjects": 303
+      },
+      "2166": {
+        "n_measurements": 2232447,
+        "n_subjects": 321
+      },
+      "2167": {
+        "n_measurements": 2034496,
+        "n_subjects": 297
+      },
+      "2168": {
+        "n_measurements": 1815348,
+        "n_subjects": 330
+      },
+      "2169": {
+        "n_measurements": 1935619,
+        "n_subjects": 315
+      },
+      "2170": {
+        "n_measurements": 2031269,
+        "n_subjects": 294
+      },
+      "2171": {
+        "n_measurements": 1844358,
+        "n_subjects": 297
+      },
+      "2172": {
+        "n_measurements": 1756532,
+        "n_subjects": 290
+      },
+      "2173": {
+        "n_measurements": 2094705,
+        "n_subjects": 314
+      },
+      "2174": {
+        "n_measurements": 1963392,
+        "n_subjects": 282
+      },
+      "2175": {
+        "n_measurements": 1896536,
+        "n_subjects": 290
+      },
+      "2176": {
+        "n_measurements": 1952885,
+        "n_subjects": 298
+      },
+      "2177": {
+        "n_measurements": 2133547,
+        "n_subjects": 328
+      },
+      "2178": {
+        "n_measurements": 2198308,
+        "n_subjects": 303
+      },
+      "2179": {
+        "n_measurements": 2738406,
+        "n_subjects": 332
+      },
+      "2180": {
+        "n_measurements": 2268719,
+        "n_subjects": 302
+      },
+      "2181": {
+        "n_measurements": 2074611,
+        "n_subjects": 273
+      },
+      "2182": {
+        "n_measurements": 2068328,
+        "n_subjects": 296
+      },
+      "2183": {
+        "n_measurements": 2006317,
+        "n_subjects": 298
+      },
+      "2184": {
+        "n_measurements": 1781717,
+        "n_subjects": 278
+      },
+      "2185": {
+        "n_measurements": 2171035,
+        "n_subjects": 288
+      },
+      "2186": {
+        "n_measurements": 1758825,
+        "n_subjects": 263
+      },
+      "2187": {
+        "n_measurements": 2042167,
+        "n_subjects": 304
+      },
+      "2188": {
+        "n_measurements": 2084371,
+        "n_subjects": 321
+      },
+      "2189": {
+        "n_measurements": 1696886,
+        "n_subjects": 282
+      },
+      "2190": {
+        "n_measurements": 2051203,
+        "n_subjects": 314
+      },
+      "2191": {
+        "n_measurements": 2303052,
+        "n_subjects": 288
+      },
+      "2192": {
+        "n_measurements": 2187046,
+        "n_subjects": 300
+      },
+      "2193": {
+        "n_measurements": 1740019,
+        "n_subjects": 295
+      },
+      "2194": {
+        "n_measurements": 1735244,
+        "n_subjects": 299
+      },
+      "2195": {
+        "n_measurements": 2043454,
+        "n_subjects": 280
+      },
+      "2196": {
+        "n_measurements": 2139897,
+        "n_subjects": 312
+      },
+      "2197": {
+        "n_measurements": 2006342,
+        "n_subjects": 301
+      },
+      "2198": {
+        "n_measurements": 1559134,
+        "n_subjects": 303
+      },
+      "2199": {
+        "n_measurements": 1661019,
+        "n_subjects": 298
+      },
+      "2200": {
+        "n_measurements": 2187774,
+        "n_subjects": 313
+      },
+      "2201": {
+        "n_measurements": 981005,
+        "n_subjects": 166
+      },
+      "2202": {
+        "n_measurements": 209515,
+        "n_subjects": 46
+      },
+      "2203": {
+        "n_measurements": 82821,
+        "n_subjects": 31
+      },
+      "2204": {
+        "n_measurements": 80223,
+        "n_subjects": 24
+      },
+      "2205": {
+        "n_measurements": 3751,
+        "n_subjects": 21
+      },
+      "<suppressed>": {
+        "n_measurements": 7767,
+        "n_years": 115
+      }
+    },
+    "n_measurements_with_time": 201349388,
+    "n_years_observed": 301
+  }
+}
