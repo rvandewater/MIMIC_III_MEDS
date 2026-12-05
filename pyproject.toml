@@ -1,20 +1,71 @@
-[project]
-name = "ETL-MEDS-Template"
-version = "0.0.0"
-description = "Copier template for config-only MEDS-Extract dataset ETL packages (development harness; not published)."
-requires-python = ">=3.11"
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
 
-[dependency-groups]
-dev = [
-  "pre-commit<4",
-  "copier>=9.4",
-  "pytest",
-  "pytest-copie",
-  "pyyaml",
+[project]
+name = "MIMIC-III-MEDS"
+version = "0.1.0"
+authors = [
+  { name="Robin van de Water", email="robin.vandewater@hpi.de"},
+]
+description = "A MEDS-Extract ETL for MIMIC-III v1.4: the full release, its CareVue subset and the open demo."
+readme = "README.md"
+# Mirrors MEDS-Extract's own floor and ceiling. Upstream narrowed to >=3.11.4,<3.14; a
+# looser range here admits interpreters it cannot be installed on, and uv refuses to
+# resolve at all ("the requested Python version (>=3.11) does not satisfy Python>=3.11.4,<3.14").
+requires-python = ">=3.11.4,<3.14"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+# A config ETL: MEDS-Extract supplies both CLIs (`meds-extract-download`, `meds-extract-run`) and
+# every extraction stage; the package adds the spec, its suMEDS rules and one small pre-stage
+# (`mimic3_text_columns`, see text_columns_stage.py). MEDS-Extract is capped below the next minor:
+# its 0.x minors are breaking, so raise it deliberately when migrating. suMEDS registers the
+# `sumeds_link_unit_siblings`, `sumeds_normalize_units` and `sumeds_enrich` post-stages the spec
+# declares, and is capped for the same reason.
+dependencies = [
+  # 0.9.2 is the first MEDS-Extract release that reads the spec's
+  # `etl.cleanup_intermediates` (mmcdermott/MEDS_extract#340).
+  "MEDS-extract[download]>=0.9.2,<0.10",
+  # suMEDS 0.6.10 ships `UnitComponentContract`, which tests/test_unit_component.py runs on the spec;
+  # 0.6.11 adds its `require_unit_in_code` option.
+  "sumeds>=0.6.11,<0.7",
 ]
 
-[tool.uv]
-package = false
+[project.optional-dependencies]
+dev = ["pre-commit<4"]
+# suMEDS's `testing` extra: `UnitComponentContract` (tests/test_unit_component.py) and dftly.
+tests = ["pytest", "sumeds[testing]>=0.6.11,<0.7"]
+local_parallelism = ["hydra-joblib-launcher"]
+slurm_parallelism = ["hydra-submitit-launcher"]
 
-[tool.pytest.ini_options]
-addopts = ["--color=yes"]
+docs = [
+  "mkdocs==1.6.0", "mkdocs-material==9.5.31", "mkdocstrings[python,shell]==0.25.2", "mkdocs-gen-files==0.5.0",
+  "mkdocs-literate-nav==0.6.1", "mkdocs-section-index==0.3.9", "mkdocs-git-authors-plugin==0.9.0",
+  "mkdocs-git-revision-date-localized-plugin==1.2.6"
+]
+
+# Registers the bundled MESSY file as a MEDS-Extract dataset pipeline, so the whole ETL is
+# runnable as `meds-extract-run spec=MIMIC-III output_dir=...` (add `dataset_key=carevue` or
+# `dataset_key=demo` for the other releases).
+[project.entry-points."MEDS_extract.pipelines"]
+MIMIC-III = "MIMIC_III_CareVue_MEDS:messy.yaml"
+
+# Registers the suMEDS rules under the same name, so the spec's `sumeds_enrich` stage and
+# `--rules MIMIC-III` find them.
+[project.entry-points."sumeds.rules"]
+MIMIC-III = "MIMIC_III_CareVue_MEDS:sumeds_rules.yaml"
+
+# The pre-stage the spec declares in `etl.pre_stages`: keeps the ICD-9 procedure codes as text.
+[project.entry-points."MEDS_transforms.stages"]
+mimic3_text_columns = "MIMIC_III_CareVue_MEDS.text_columns_stage:main"
+
+[project.urls]
+Homepage = "https://github.com/rvandewater/MIMIC_III_CareVue_MEDS"
+Issues = "https://github.com/rvandewater/MIMIC_III_CareVue_MEDS/issues"
+
+[tool.setuptools.package-data]
+# Ship the MESSY config and the suMEDS rules with the code.
+MIMIC_III_CareVue_MEDS = ["messy.yaml", "sumeds_rules.yaml"]

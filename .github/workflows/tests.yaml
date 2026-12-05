@@ -1,0 +1,62 @@
+name: Tests and demo ETL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main, "release/*", "dev", "feat/*"]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: uv sync --locked --extra tests
+
+      # The config and suMEDS-rules tests, the pre-stage doctests, and the offline
+      # `meds-extract-run spec=MIMIC-III` runs (full and CareVue-shaped, with and without the suMEDS
+      # enrichment stage) over the synthetic release of tests/conftest.py.
+      - name: Run the test suite
+        run: uv run --locked pytest tests/ src/ --doctest-modules
+
+  demo-etl:
+    # The open MIMIC-III demo (100 patients, ODbL, no login), downloaded and built by the documented
+    # one-command run, suMEDS enrichment included.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --locked --extra tests
+
+      - name: Download and build the demo
+        run: |
+          uv run --locked meds-extract-run spec=MIMIC-III dataset_key=demo \
+            download_dest_dir=./mimic3_demo_raw output_dir=./mimic3_demo_meds \
+            "overrides=['etl_metadata.dataset_name=MIMIC-III-Demo']"
+          jq -e '.dataset_name == "MIMIC-III-Demo" and .sumeds_enrichment.rules == "MIMIC-III"' \
+            mimic3_demo_meds/metadata/dataset.json
+
+      - name: Check the code metadata of the demo build
+        run: MIMIC_III_MEDS_OUTPUT_DIR=./mimic3_demo_meds uv run --locked pytest tests/test_code_metadata.py
+
+      - name: Compare with the demo summary-stats baseline
+        run: scripts/summary_stats.sh demo --meds-dir ./mimic3_demo_meds --compare

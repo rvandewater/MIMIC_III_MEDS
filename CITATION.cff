@@ -1,29 +1,10 @@
-# This CITATION.cff file was generated with cffinit.
-# Visit https://bit.ly/cffinit to generate yours today!
-
 cff-version: 1.2.0
-title: MEDS ETL Template
-message: >-
-  If you use this software, please cite it using the
-  metadata from this file.
-type: software
+message: "If you use this software, please cite it as below, and cite the MIMIC-III release you built through PhysioNet."
+title: "MIMIC-III MEDS ETL"
 authors:
-  - given-names: Matthew
-    family-names: McDermott
-    email: mattmcdermott8@gmail.com
-    orcid: 'https://orcid.org/0000-0001-6048-9707'
-  - given-names: Robin
-    family-names: van de Water
-    orcid: 'https://orcid.org/0000-0002-2895-4872'
-identifiers:
-  - type: doi
-    value: 10.5281/zenodo.17536399
-repository-code: >-
-  https://github.com/Medical-Event-Data-Standard/ETL_MEDS_Template
-abstract: >
-  A copier template for config-only MEDS-Extract dataset ETL
-  packages: pip-installable packages whose substance is a
-  single MESSY configuration file registered with
-  MEDS-Extract's generic runner, so converting the dataset
-  to MEDS is a single command.
-license: MIT
+  - family-names: "van de Water"
+    given-names: "Robin Philippus"
+    orcid: "https://orcid.org/0000-0002-2895-4872"
+url: "https://github.com/rvandewater/MIMIC_III_CareVue_MEDS"
+repository-code: "https://github.com/rvandewater/MIMIC_III_CareVue_MEDS"
+license: "MIT"

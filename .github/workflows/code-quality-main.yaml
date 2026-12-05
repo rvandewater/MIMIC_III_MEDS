@@ -11,20 +11,21 @@ jobs:
   code-quality:
     runs-on: ubuntu-latest
 
+    strategy:
+      matrix:
+        python-version: ["3.12"]
+
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v6
-        with:
-          enable-cache: true
-
-      - name: Install harness
-        run: uv sync
+      - name: Install packages
+        run: |
+          pip install .[dev]
 
       - name: Run pre-commits
-        run: uv run pre-commit run --all-files --show-diff-on-failure
+        uses: pre-commit/action@v3.0.1

@@ -1,165 +1,359 @@
-# ETL_MEDS_Template: A copier template for MEDS-Extract dataset ETL packages
+# MIMIC-III MEDS Extraction ETL
 
-[![test-template](https://github.com/Medical-Event-Data-Standard/ETL_MEDS_Template/actions/workflows/test-template.yaml/badge.svg)](https://github.com/Medical-Event-Data-Standard/ETL_MEDS_Template/actions/workflows/test-template.yaml)
-[![code-quality](https://github.com/Medical-Event-Data-Standard/ETL_MEDS_Template/actions/workflows/code-quality-main.yaml/badge.svg)](https://github.com/Medical-Event-Data-Standard/ETL_MEDS_Template/actions/workflows/code-quality-main.yaml)
-[![license](https://img.shields.io/badge/License-MIT-green.svg?labelColor=gray)](https://github.com/Medical-Event-Data-Standard/ETL_MEDS_Template#license)
-[![PRs](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/Medical-Event-Data-Standard/ETL_MEDS_Template/pulls)
-[![DOI](https://zenodo.org/badge/901560475.svg)](https://doi.org/10.5281/zenodo.17536399)
+[![tests](https://github.com/rvandewater/MIMIC_III_CareVue_MEDS/actions/workflows/tests.yaml/badge.svg)](https://github.com/rvandewater/MIMIC_III_CareVue_MEDS/actions/workflows/tests.yaml)
+[![code-quality](https://github.com/rvandewater/MIMIC_III_CareVue_MEDS/actions/workflows/code-quality-main.yaml/badge.svg)](https://github.com/rvandewater/MIMIC_III_CareVue_MEDS/actions/workflows/code-quality-main.yaml)
+![python](https://img.shields.io/badge/python-%3E%3D3.11.4%2C%20%3C3.14-blue?logo=python&logoColor=white)
+[![license](https://img.shields.io/badge/License-MIT-green.svg?labelColor=gray)](https://github.com/rvandewater/MIMIC_III_CareVue_MEDS#license)
+![Static Badge](https://img.shields.io/badge/MEDS-0.4.1-blue)
 
-This is a [copier](https://copier.readthedocs.io/) template for **config-only
-[MEDS-Extract](https://github.com/mmcdermott/MEDS_extract) dataset ETL packages**: pip-installable
-Python packages whose entire substance is one MESSY configuration file (declaring where a dataset's
-raw data lives and how its rows map to MEDS events) registered with MEDS-Extract's generic runner.
-Once such a package is published, converting the dataset to [MEDS](https://medical-event-data-standard.github.io/)
-is a single command:
+A [MEDS-Extract](https://github.com/mmcdermott/MEDS_extract) ETL that converts
+[MIMIC-III](https://physionet.org/content/mimiciii/1.4/) v1.4 (critical care data from the Beth
+Israel Deaconess Medical Center, 2001–2012) to the [MEDS](https://medical-event-data-standard.github.io/)
+format. One spec builds three releases of the same layout:
 
-```bash
-pip install MIMIC-IV-MEDS # for example
-meds-extract-run spec=MIMIC-IV output_dir=/path/to/output
-```
+| Release                                                                         | `dataset_key`       | Dataset name in `dataset.json` | Access and licence                                                      |
+| ------------------------------------------------------------------------------- | ------------------- | ------------------------------ | ----------------------------------------------------------------------- |
+| [MIMIC-III Clinical Database v1.4](https://physionet.org/content/mimiciii/1.4/) | `dataset` (default) | `MIMIC-III`                    | credentialed; PhysioNet Credentialed Health Data License 1.5.0          |
+| [CareVue subset v1.4](https://physionet.org/content/mimic3-carevue/1.4/)        | `carevue`           | `MIMIC-III-CareVue`            | credentialed; PhysioNet Credentialed Health Data License 1.5.0          |
+| [Demo v1.4](https://physionet.org/content/mimiciii-demo/1.4/)                   | `demo`              | `MIMIC-III-Demo`               | open (100 patients); Open Data Commons Open Database License (ODbL) 1.0 |
 
-MEDS-Extract (v0.7+) handles everything at run time — staged raw-data download, the canonical
-extraction pipeline, and version-provenance stamping — so the per-dataset package contributes only
-its configuration, plus the packaging, CI, and citation scaffolding this template generates.
+**The CareVue subset** is the release meant for benchmarking next to MIMIC-IV, and the one
+registered in [MEDS-DEV](https://github.com/Medical-Event-Data-Standard/MEDS-DEV). Full MIMIC-III
+repeats MIMIC-IV's 2008–2012 admissions under different identifiers and date shifts, which cannot be
+linked or removed. The CareVue subset keeps only MIMIC-III patients with an ICU stay charted in
+Philips CareVue (2001–2008) and removes every patient with a hospitalization in MIMIC-IV v2.0
+(6,636 subjects), so it adds patients that MIMIC-IV does not have. That makes it an out-of-time and
+charting-system shift test set for models trained on MIMIC-IV. See [Cohort](#cohort-carevue-subset)
+for its biases.
 
-## Creating a new dataset ETL package
-
-With [uv](https://docs.astral.sh/uv/) installed:
-
-```bash
-uvx copier copy gh:Medical-Event-Data-Standard/ETL_MEDS_Template my_dataset_MEDS
-```
-
-Answer the prompts (dataset name, package name, author info, ...), then follow the printed next
-steps:
+## Usage
 
 ```bash
-cd my_dataset_MEDS
-git init -b main
-uv lock && uv sync --group dev
-uv run pre-commit install
-# Replace the toy example in src/<package>/event_configs.yaml, sumeds_rules.yaml and tests/, then:
-uv run pytest tests/ -v
-git add -A && git commit -m "Initial commit from ETL_MEDS_Template"
+pip install MIMIC-III-MEDS
+export DATASET_DOWNLOAD_USERNAME=... # your PhysioNet username
+export DATASET_DOWNLOAD_PASSWORD=... # and password
+
+# The CareVue subset, as MEDS-DEV builds it
+meds-extract-run spec=MIMIC-III dataset_key=carevue output_dir=$OUTPUT_DIR \
+  "overrides=['etl_metadata.dataset_name=MIMIC-III-CareVue']"
+
+# Full MIMIC-III v1.4
+meds-extract-run spec=MIMIC-III output_dir=$OUTPUT_DIR
+
+# The open demo (no credentials)
+meds-extract-run spec=MIMIC-III dataset_key=demo output_dir=$OUTPUT_DIR \
+  "overrides=['etl_metadata.dataset_name=MIMIC-III-Demo']"
 ```
 
-Commit everything the render produced, **including `uv.lock` and `.copier-answers.yml`** — the
-latter is what lets `copier update` work later.
+With the data already on disk, add `do_download=false input_dir=$RAW_DIR` (keep `dataset_key`, which
+stamps the release's version into `dataset.json`). The `overrides=` sets the dataset name that
+`metadata/dataset.json` records; without it every build is called `MIMIC-III`. The download fetches
+every table except `NOTEEVENTS` (free text, not read) and the MD5 lists, checks each file against the
+release's `SHA256SUMS.txt`, resumes after an interruption and skips files that already verify. Point
+`download_dest_dir=` at durable storage to reuse a download across output directories.
+[`scripts/get_mimic3_carevue.sh`](scripts/get_mimic3_carevue.sh) runs only the download (`--full`,
+`--demo`, `--list`; meant for an HPC login or transfer node).
 
-What you get, laid out like the current MEDS ETLs (Zigong_MEDS and PICdb_MEDS were the model):
+This one command runs the ETL and then enriches its code metadata with
+[suMEDS](https://github.com/rvandewater/suMEDS) (installed with this package): ICD-9 ancestors, OMOP
+Gender codes and parents among the dataset's own ICD codes. If it cannot (no internet, say), the ETL
+still succeeds, unenriched, and `suMEDS-enrich $OUTPUT_DIR` finishes it later. Add
+`skip_stages=[sumeds_enrich]` for the plain ETL. See
+[Enriching code metadata with suMEDS](#enriching-code-metadata-with-sumeds).
 
-- `src/<package>/event_configs.yaml`: the MESSY file (MEDS-Extract 0.9). Its `etl:` block declares the
-  post-stages in the fleet's order: `sumeds_link_unit_siblings` → `sumeds_normalize_units` → the ETL's
-  own post-stages → `sumeds_enrich`. Below it are the event-conversion tables (a toy example of three
-  tables that shows the conventions: `_self` descriptions on every event, units in the code where an
-  item has several), and a `sources:` block at the end (HTTP, PhysioNet or fsspec backends, with
-  `${oc.env:...}` credential interpolation).
-- `src/<package>/sumeds_rules.yaml`: the [suMEDS](https://github.com/rvandewater/suMEDS) enrichment rules
-  (a toy ICD-10-CM rule).
-- A `pyproject.toml` registering the spec under `MEDS_extract.pipelines` and the rules under
-  `sumeds.rules`, both as the dataset name, so `meds-extract-run spec=<dataset name>` finds the spec
-  and its `sumeds_enrich` stage finds the rules. It also pins MEDS-Extract and suMEDS, and has one
-  `dev` dependency group and the fleet's ruff settings.
-- Tests:
-  - `tests/conftest.py` writes a tiny synthetic input;
-  - `tests/e2e_synthetic_test.py` runs the ETL over it;
-  - `tests/test_config.py` checks the spec;
-  - `tests/test_sumeds_rules.py` and `tests/test_run_with_enrichment.py` are suMEDS's shared contract
-    tests (`sumeds.testing.contracts`), offline;
-  - if your dataset has an open demo release, an end-to-end test against it.
-- CI:
-  - tests;
-  - a **synthetic-ETL** workflow that generates raw data from the spec with MESSY-synth 0.1.1 and
-    runs the ETL over it;
-  - a **summary-stats** workflow that warns when the ETL changes but its baseline does not;
-  - pre-commit code quality;
-  - a tag-triggered PyPI publishing workflow (see [PyPI setup](#pypi) below).
-- `scripts/summary_stats.sh` and `tests/regression/policy.yaml`, which regenerate and compare a
-  [meds_summary_stats](https://github.com/Medical-Event-Data-Standard/meds_summary_stats) baseline of
-  the full release.
-- A seeded `README.md` (with a `## Breaking changes` section), `CITATION.cff` and an MIT license.
+The output directory holds the MEDS dataset (`data/` and `metadata/`), with the dataset name and
+version (`1.4:<ETL version>`) in `metadata/dataset.json`. `dataset.json` lists `hadm_id`,
+`icustay_id`, `order_id` and `link_order_id`, the keys back to the raw tables, under
+`raw_source_id_columns`, and every other extension column under `other_extension_columns`. It records
+no `license` or `description_uri`: they differ between the releases (see the table above), and
+MEDS-Extract cannot set them per release.
 
-### What this template does *not* cover
+Intermediate stage outputs are deleted after a successful run (`etl.cleanup_intermediates: true`), so
+a finished `$OUTPUT_DIR` holds only `data/`, `metadata/`, `.logs/` and `.meds_extract_run/`. A failed
+run keeps them, so the same command resumes where it stopped. Add
+`"overrides=['cleanup_intermediates=false']"` to keep them.
 
-Datasets that need custom *code* — pre-MEDS wrangling beyond what MESSY `_table.cols`/`_table.joins`
-transformations can express (e.g. archive unpacking or complex reshaping) — are out of scope for
-the config-only shape. For those, write the pre-processing separately and run the standalone route
-(`meds-extract-download` + `MEDS_transform-pipeline`) documented in
-[MEDS-Extract](https://github.com/mmcdermott/MEDS_extract).
+## Configuration
 
-## Updating an existing package from the template
+The pipeline is one file, [`src/MIMIC_III_CareVue_MEDS/messy.yaml`](src/MIMIC_III_CareVue_MEDS/messy.yaml),
+registered under the `MEDS_extract.pipelines` entry-point group as `MIMIC-III`. The package's only
+code is one small pre-stage, `mimic3_text_columns`
+([`text_columns_stage.py`](src/MIMIC_III_CareVue_MEDS/text_columns_stage.py)); see
+[ICD-9 procedure codes](#icd-9-procedure-codes).
 
-Template improvements (CI fixes, packaging conventions, new MEDS-Extract pins) propagate to
-generated repositories via copier's update mechanism. In your dataset repository, with a clean git
-tree:
+### Raw data layout
+
+All three releases are MIMIC-III v1.4 exported from PostgreSQL: one file per table at the top of the
+release, upper-case file names (`ADMISSIONS.csv.gz`; `.csv` in the demo) and lower-case column names.
+The table keys in `messy.yaml` are the file names without extension, and MEDS-Extract matches them
+exactly (case included). Point `input_dir` at the directory holding the files, which is what
+`meds-extract-download` writes.
+
+The CareVue subset is "formatted identically to MIMIC-III", with every table present.
+`INPUTEVENTS_MV` and `PROCEDUREEVENTS_MV` hold no rows ("no patients were admitted using the
+MetaVision system"); they are still downloaded, because MEDS-Extract fails on a table the spec reads
+and cannot find, and an empty table gives no events.
+
+Tables not read: `NOTEEVENTS` (free text), `CALLOUT` (ICU discharge requests), `DATETIMEEVENTS`
+(charted dates, such as a line's insertion date), `MICROBIOLOGYEVENTS`, and the dictionaries
+`CAREGIVERS` and `D_CPT` (whose rows are CPT ranges, not codes). MIMIC-IV-MEDS does not read the
+MIMIC-IV counterparts of notes, `DATETIMEEVENTS` or `MICROBIOLOGYEVENTS` either.
+
+### Code families
+
+Every code in `metadata/codes.parquet` gets a `description`. Codes for which MIMIC-III records a
+standard-vocabulary code get `parent_codes`, named after the OMOP `vocabulary_id` where there is one.
+Where MIMIC-III and MIMIC-IV record the same thing, the codes are spelled as
+[MIMIC-IV-MEDS](https://github.com/Medical-Event-Data-Standard/MIMIC_IV_MEDS) spells them, so that a
+model or task definition carries over.
+
+| Code family                                                                                                  | Source (MIMIC-III table)                                                 | Time                    | Metadata                                                                       |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ | ----------------------- | ------------------------------------------------------------------------------ |
+| `GENDER//{gender}`                                                                                           | `PATIENTS`                                                               | static                  | `_self`                                                                        |
+| `MEDS_BIRTH`                                                                                                 | `PATIENTS.dob`                                                           | `dob`                   | `_self`; see [Birth](#birth)                                                   |
+| `MEDS_DEATH`                                                                                                 | `ADMISSIONS.deathtime`, `PATIENTS.dod`                                   | see [Deaths](#deaths)   | `_self`                                                                        |
+| `HOSPITAL_ADMISSION//{admission_type}//{admission_location}`                                                 | `ADMISSIONS`; `text_value`: the free-text admitting `diagnosis`          | `admittime`             | `_self`                                                                        |
+| `HOSPITAL_DISCHARGE//{discharge_location}`                                                                   | `ADMISSIONS`                                                             | `dischtime`             | `_self`                                                                        |
+| `ED_REGISTRATION`, `ED_OUT`                                                                                  | `ADMISSIONS.edregtime`, `edouttime`                                      | themselves              | `_self`                                                                        |
+| `INSURANCE//…`, `LANGUAGE//…`, `MARITAL_STATUS//…`, `RELIGION//…`, `RACE//…`                                 | `ADMISSIONS` (`RACE` from `ethnicity`)                                   | `admittime`             | `_self`; see [Demographics](#demographics)                                     |
+| `DIAGNOSIS//ICD//9CM//{icd9_code}`                                                                           | `DIAGNOSES_ICD`                                                          | admission's `dischtime` | `D_ICD_DIAGNOSES.long_title`; parent `ICD9CM//<dotted code>`                   |
+| `PROCEDURE//ICD//9CM//{icd9_code}`                                                                           | `PROCEDURES_ICD`                                                         | admission's `dischtime` | `D_ICD_PROCEDURES.long_title`; parent `ICD9Proc//<dotted code>`                |
+| `DRG//{drg_type}//{drg_code}`                                                                                | `DRGCODES`; `text_value`: the DRG title; `drg_severity`, `drg_mortality` | admission's `dischtime` | `_self`; parent `MS-DRG//…`, `APR-DRG//…` or `CMS-DRG//…` (see [DRG](#drg))    |
+| `CPT//{cpt_cd}`                                                                                              | `CPTEVENTS`                                                              | admission's `dischtime` | `_self` (CPT section headers; MIMIC-III ships no CPT titles); parent `CPT4//…` |
+| `SERVICE//{curr_service}`                                                                                    | `SERVICES`                                                               | `transfertime`          | `_self`                                                                        |
+| `TRANSFER_TO//{eventtype}//{curr_careunit}`                                                                  | `TRANSFERS`                                                              | `intime`                | `_self`; see [Transfers](#transfers)                                           |
+| `ICU_ADMISSION//{first_careunit}`, `ICU_DISCHARGE//{last_careunit}`                                          | `ICUSTAYS`                                                               | `intime`, `outtime`     | `_self`                                                                        |
+| `LAB//RESULT//{itemid}//{valueuom}`                                                                          | `LABEVENTS`; `valuenum`, `value`                                         | `charttime`             | `D_LABITEMS.label`; parent `LOINC//{loinc_code}` where `D_LABITEMS` has one    |
+| `ICU_CHART//{itemid}//{valueuom}`                                                                            | `CHARTEVENTS`; `valuenum`, `value`; rows with `error` = 1 dropped        | `charttime`             | `D_ITEMS.label`                                                                |
+| `SUBJECT_FLUID_OUTPUT//{itemid}//{valueuom}`                                                                 | `OUTPUTEVENTS`; `value`; rows with `iserror` = 1 dropped                 | `charttime`             | `D_ITEMS.label`                                                                |
+| `INFUSION//AMOUNT//{itemid}//{amountuom}`, `INFUSION//RATE//{itemid}//{rateuom}`                             | `INPUTEVENTS_CV` (CareVue); `amount`, `rate`                             | `charttime`             | `D_ITEMS.label`; see [Inputs](#inputs)                                         |
+| `INFUSION//START//{itemid}//{rateuom}`, `INFUSION//END//{itemid}//{amountuom}`, `SUBJECT_WEIGHT_AT_INFUSION` | `INPUTEVENTS_MV` (MetaVision; full release and demo)                     | `starttime`, `endtime`  | `D_ITEMS.label`                                                                |
+| `PROCEDURE//START//{itemid}`, `PROCEDURE//END//{itemid}`                                                     | `PROCEDUREEVENTS_MV` (MetaVision; full release and demo)                 | `starttime`, `endtime`  | `D_ITEMS.label`                                                                |
+| `MEDICATION//START//{drug}//{route}//{dose_unit_rx}`, `MEDICATION//END//{drug}//{route}`                     | `PRESCRIPTIONS`; start value `dose_val_rx`                               | `startdate`, `enddate`  | `_self`; parent `NDC//{ndc}` (11 digits; `0` means none)                       |
+
+A null code component is `UNK` (`HOSPITAL_DISCHARGE//UNK`), except for the demographics, where a null
+gives no event.
+
+**Item ids.** CareVue item ids are below 220000 and MetaVision ones from 220000, the same ids MIMIC-IV
+uses for MetaVision. The hospital lab's item ids (`D_LABITEMS`, 50xxx) are shared with MIMIC-IV, so
+`LAB//RESULT//50912//mg/dL` means the same in both datasets; the CareVue chart ids
+(`ICU_CHART//211//bpm`, heart rate) have no MIMIC-IV counterpart, which is the charting-system shift.
+
+**Units.** Every code that carries a `numeric_value` from a unit column ends in that unit: stripped
+of surrounding whitespace, `UNK` where missing or blank. So each code has one unit, which `unit` in
+`codes.parquet` holds, written in [UCUM](https://ucum.org/) by suMEDS's `sumeds_normalize_units`
+(`mEq/L` becomes `meq/L`, `bpm` becomes `{beats}/min`); the unit as recorded stays in
+`unit_source_value`. suMEDS's
+[`sumeds_link_unit_siblings`](https://github.com/rvandewater/suMEDS/blob/main/docs/unit_siblings.md)
+gives codes that differ only in their unit the code without the unit as a parent, and adds a row for
+it, so `LAB//RESULT//50912//mg/dL` and a `…//UNK` sibling share the parent `LAB//RESULT//50912`. With
+`link_single_units`, every code ending in a unit gets that stem, so a prescription or MetaVision
+infusion start pairs with its end by stem (alignEHR#53); `unknown_unit_prefixes` does the same for the
+`MEDICATION` and `INFUSION` codes without a recorded unit (a MetaVision bolus has no rate).
+
+### Birth
+
+`MEDS_BIRTH` is at `PATIENTS.dob`, a real (date-shifted) date of birth. MIMIC-III shifts the date of
+birth of patients older than 89 at their first admission a further 300 years back, so their age at
+any event computes as about 300 (the median of the hidden ages is 91.4). It is kept as recorded,
+rather than replaced by a made-up date: an age above 200 means "over 89". MIMIC-IV-MEDS, whose source
+gives only an age, records 91 for them; to match it, cap ages at 91 when computing them.
+
+### Deaths
+
+Each subject gets at most one `MEDS_DEATH`: at the earliest `ADMISSIONS.deathtime` (an in-hospital
+death; `PATIENTS` joins it with `cols: {deathtime: min}`), else at `PATIENTS.dod`, the date of death
+(midnight), the MIMIC-IV rule. `PATIENTS.dod` merges the hospital record (`dod_hosp`) and the Social
+Security death index (`dod_ssn`), so it includes deaths after discharge. `hospital_expire_flag` and
+`expire_flag` are not used.
+
+### Demographics
+
+`insurance`, `language`, `marital_status`, `religion` and `ethnicity` are recorded per admission, so
+each is its own event, timed at the admission. MIMIC-III's `ethnicity` holds the same categories that
+MIMIC-IV (from v2.0) calls `race`, so it is written `RACE//…`, as in MIMIC-IV-MEDS. Nulls are not
+coalesced: a missing demographic gives no event rather than a `RACE//UNK` code that would read as an
+observed category.
+
+### Event timing
+
+- **Billing codes** (`DIAGNOSIS`, `PROCEDURE//ICD`, `DRG`, `CPT`) have no time of their own and are
+    timed at the admission's `dischtime`, when they are known, as in MIMIC-IV-MEDS.
+- **Lab results** are at `charttime`, when the specimen was drawn. MIMIC-III has no result time
+    (MIMIC-IV-MEDS times `LAB//RESULT` at `storetime`), so a result appears before it was available;
+    allow for that in prediction windows.
+- **Prescriptions** have dates only: `startdate` and `enddate` parse to midnight, so a start can
+    come before the admission it belongs to on the same day.
+- `PATIENTS.dod`, for deaths outside the hospital, is a date (midnight).
+- Times are shifted per patient into 2100–2200, preserving intervals, day of the week and season.
+
+### ICD-9 procedure codes
+
+MEDS-Extract types every CSV column from all of its values, and it has no way yet to declare a type
+([MEDS_extract#143](https://github.com/mmcdermott/MEDS_extract/issues/143)). The ICD-9 procedure
+codes are digits only, so `PROCEDURES_ICD.icd9_code` and `D_ICD_PROCEDURES.icd9_code` would be read
+as integers and lose their leading zeros. They cannot be padded back: an ICD-9 procedure code has 3
+or 4 digits, so `0331` (insertion of a totally implantable vascular access device) and `331`
+(thoracoscopic lung biopsy) would both become `331`. In `D_ICD_PROCEDURES`, 3,882 codes collapse to
+3,809. The spec's pre-stage `mimic3_text_columns` therefore re-reads those two tables with
+`icd9_code` as text (every other column typed as MEDS-Extract would type it) and hands them to the ETL
+as parquet, which keeps the types. Diagnosis codes need nothing: their columns hold V and E codes, so
+they are read as text anyway.
+
+NDCs (always 11 digits), CPT codes (always 5 characters) and DRG codes (3 digits) are read as integers
+too, but their length is fixed, so the spec pads them back (`00006494300`, `00100`, `003`).
+
+### DRG
+
+`DRGCODES.drg_type` is one of three groupers: `MS` (MS-DRG, from October 2007, parent `MS-DRG//…`),
+`HCFA` (the CMS DRG grouper that MS-DRG replaced, parent `CMS-DRG//…`) and `APR` (APR-DRG, parent
+`APR-DRG//…`). The code keeps `drg_type` as recorded (`DRG//HCFA//003`). The DRG title varies in
+spelling across rows of one code, so it is in `text_value`, not the description.
+
+### Inputs
+
+CareVue charts an input at one time, `charttime`, with the amount given since the last charting
+(`amount`) and the rate running then (`rate`); it records no start or end. Each row gives up to two
+point events, `INFUSION//AMOUNT//{itemid}//{amountuom}` and `INFUSION//RATE//{itemid}//{rateuom}`, and
+no event for a missing amount or rate. MetaVision (`INPUTEVENTS_MV`, full release only) records
+intervals, which become `INFUSION//START//…` (value: rate) and `INFUSION//END//…` (value: amount) as in
+MIMIC-IV-MEDS. All carry `order_id` and `link_order_id`.
+
+### Transfers
+
+MIMIC-III's `TRANSFERS.curr_careunit` names a care unit only for ICU locations (`MICU`, `SICU`, `CCU`,
+`CSRU`, `TSICU`, `NICU`, `NWARD`); a ward and the discharge rows have none, so they are
+`TRANSFER_TO//transfer//UNK` and `TRANSFER_TO//discharge//UNK`.
+
+### Cohort (CareVue subset)
+
+- **Mortality-biased.** The removed subjects are those with a hospitalization in MIMIC-IV (2008–2019),
+    that is, patients who survived to come back. Survivors are therefore under-represented, and death
+    and readmission rates are higher than in MIMIC-III as a whole. Compare rates with that in mind.
+- **ICD-9 only, CareVue charting only** (no MetaVision tables, no ICD-10).
+- **Neonates.** MIMIC-III includes neonatal ICU stays (`NICU`), and so does the subset. Restrict tasks
+    to adults by age at admission or by care unit where needed.
+- `LABEVENTS` keeps only rows before the discharge of the subject's last CareVue hospitalization.
+- No overlap with MIMIC-IV, so it is safe as an out-of-time test set for models trained on MIMIC-IV.
+
+## Enriching code metadata with suMEDS
+
+The ETL writes what MIMIC-III itself records. Links that MIMIC-III does not record, and parents among
+its own codes, are added afterwards by [suMEDS](https://github.com/rvandewater/suMEDS). The package
+ships the rules, [`src/MIMIC_III_CareVue_MEDS/sumeds_rules.yaml`](src/MIMIC_III_CareVue_MEDS/sumeds_rules.yaml),
+registered in suMEDS's `sumeds.rules` entry-point group as `MIMIC-III`, so `--rules MIMIC-III` works
+for any suMEDS command. The spec runs them as its last stage. The ontology packs come from suMEDS's
+versioned ontology data (sumeds-ontologies), fetched from GitHub on first use and cached.
+
+The rules (MIMIC-IV-MEDS's ICD-9 rules) add:
+
+- **ICD-9 diagnoses and procedures**: the dotted code is validated against the ICD-9-CM or ICD9Proc
+    pack and gives `vocabulary_id`, `concept_code` and every pack ancestor, after the ETL's own parent
+    (`DIAGNOSIS//ICD//9CM//4280` gets `ICD9CM//428.0`, `ICD9CM//428`).
+- **Gender**: `GENDER//F` and `GENDER//M` get the OMOP Gender codes `Gender//F` and `Gender//M`.
+- **Parents among the dataset's ICD codes**: an ICD code of the dataset becomes the parent of another
+    when it is its nearest pack ancestor present (`DIAGNOSIS//ICD//9CM//4280` gets
+    `DIAGNOSIS//ICD//9CM//428` when both occur).
+
+suMEDS names every parent a pack knows in `parent_names` (including the ETL's `LOINC//…` parents) and
+never removes or rewrites the ETL's parents or descriptions.
+
+`metadata/dataset.json` says whether a build is enriched: `sumeds_enrichment.enriched` is `true` (with
+the rules and coverage) or `false` (with the error and the `retry` command). Enrichment soft-fails:
+without internet the ETL still succeeds with `codes.parquet` as MEDS-Extract writes it. The warning is
+in `$OUTPUT_DIR/.logs/pipeline.log`. Finish it later:
 
 ```bash
-uvx copier update
+suMEDS-enrich $OUTPUT_DIR
+# Air-gapped: from a copy of the sumeds-ontologies packs directory
+suMEDS-enrich $OUTPUT_DIR --ontology-source /path/to/sumeds-ontologies/ontologies --offline
 ```
 
-Review the diff, resolve any conflicts (your spec, rules, tests, `README.md` and `CITATION.cff` are
-never overwritten), and commit. Updates are pinned to this template's git tags, released per
-[PEP 440](https://peps.python.org/pep-0440/) ordering.
-
-## External services for your generated package
-
-### PyPI
-
-1. Go to [PyPI](https://pypi.org/) and make an account or log in as needed.
-2. In your account settings, open the "Publishing" settings.
-3. Set up a new "Trusted Publisher" for your GitHub repository (e.g., see the image below). Ensure
-   the package name matches your `pyproject.toml`, and the workflow filename is
-   `python-build.yaml`.
-4. Then `git tag 0.1.0 && git push origin 0.1.0` publishes that version to PyPI and creates a
-   signed GitHub release.
-
-Example trusted publisher set-up:
-![PyPI Trusted Publisher](https://github.com/Medical-Event-Data-Standard/ETL_MEDS_Template/blob/main/static/pypi_trusted_publisher_example.png?raw=true)
-
-### Zenodo
-
-[Zenodo](https://zenodo.org/) can archive your releases and assign a citable DOI: follow
-[GitHub's guide](https://docs.github.com/en/repositories/archiving-a-github-repository/referencing-and-citing-content),
-then record the DOI in your `README.md` and `CITATION.cff`.
-
-## Breaking changes
-
-Changes that need action in a package generated from an earlier template version, newest first.
-
-### Unreleased (after 0.1.0)
-
-- **The spec moved** from `src/<package>/configs/event_configs.yaml` to
-  `src/<package>/event_configs.yaml`, where most MEDS ETLs keep it. The `MEDS_extract.pipelines`
-  entry point changed from `<package>.configs:event_configs.yaml` to `<package>:event_configs.yaml`.
-  Before `copier update`, move it and drop the `configs` package:
-
-  ```bash
-  pkg=your_package # the package name, as in src/
-  git mv "src/$pkg/configs/event_configs.yaml" "src/$pkg/event_configs.yaml"
-  git rm "src/$pkg/configs/__init__.py"
-  ```
-
-- **MEDS-Extract 0.9 and suMEDS.** The dependencies are now `meds-extract[download]>=0.9.1,<0.10` and
-  `sumeds>=0.6.8,<0.7`, and the `dev` group adds `sumeds[testing]>=0.6.8,<0.7` for the contract tests. The spec must declare `etl.post_stages` (`sumeds_link_unit_siblings`,
-  `sumeds_normalize_units`, your own, `sumeds_enrich: {rules: <dataset name>}`), and the package
-  must ship `sumeds_rules.yaml`, registered under `sumeds.rules`. The new tests check both.
-
-- **One dependency group.** The `tests` group is gone: pytest is in `dev`, so use
-  `uv sync --group dev`. The setup action's default group is `dev`.
-
-- **pre-commit** now uses ruff (lint and format) instead of black, isort, autoflake, pyupgrade and
-  flake8: the configuration most MEDS ETLs share.
-
-- `tests/test_configs.py` is replaced by `tests/test_config.py`.
-
-## Template development
+On a cluster whose compute nodes have no internet, fill a shared cache from a login node first:
 
 ```bash
-uv sync
-uv run pytest tests/ -v # renders the template and tests the rendered project
-uv run pre-commit run --all-files
+export XDG_CACHE_HOME=/shared/project/cache
+suMEDS-enrich --prefetch --rules MIMIC-III   # on the login node
+meds-extract-run spec=MIMIC-III dataset_key=carevue output_dir=$OUTPUT_DIR "overrides=['++stage_cfg.offline=true']"
 ```
 
-The template payload lives under [`template/`](template); questions and behavior are configured in
-[`copier.yml`](copier.yml). Releases are git tags: tag the repository (PEP 440-ordered) whenever a
-change should propagate to generated packages via `copier update`.
+The stage takes the `suMEDS-enrich` options as `"overrides=['++stage_cfg.<option>=...']"` (for
+example `strict=true` to make a failed enrichment fail the run).
+
+## Summary statistics
+
+`tests/regression/<kind>_summary_stats.json` are
+[meds_summary_stats](https://github.com/Medical-Event-Data-Standard/meds_summary_stats) fingerprints of
+the MEDS datasets this ETL builds: counts, digests of the code vocabulary, value and time
+distributions, code-metadata coverage, splits and schema. They name no code and report no cell of fewer
+than 20 subjects and no minimum or maximum, which is what makes them safe to publish. Kinds: `demo`
+(rebuilt and compared in CI), `carevue` and `full` (credentialed; regenerated by whoever changes the
+ETL).
+
+```bash
+scripts/summary_stats.sh carevue --input-dir $CAREVUE_RAW_DIR   # build with this checkout, then update
+scripts/summary_stats.sh carevue --meds-dir $MEDS_OUTPUT_DIR    # or summarize an existing build
+scripts/summary_stats.sh demo                                   # downloads the demo
+```
+
+Each prints how the statistics changed against the committed baseline before overwriting it. Add
+`--compare` to check a build without writing; it exits 1 when
+[`tests/regression/policy.yaml`](tests/regression/policy.yaml) flags an error. The
+[Summary stats workflow](.github/workflows/summary-stats.yaml) warns when a pull request changes
+`src/` without regenerating the credentialed baselines.
+
+## Citation
+
+If you use this package, cite it through this repository, and cite the dataset you built through
+PhysioNet:
+
+```bibtex
+@misc{PhysioNet-mimic3-carevue-1.4,
+  author = {Johnson, Alistair and Pollard, Tom and Mark, Roger},
+  title = {{MIMIC-III Clinical Database CareVue subset}},
+  publisher = {PhysioNet},
+  year = {2022},
+  note = {Version 1.4},
+  doi = {10.13026/8a4q-w170},
+  url = {https://doi.org/10.13026/8a4q-w170}
+}
+
+@misc{PhysioNet-mimiciii-1.4,
+  author = {Johnson, Alistair and Pollard, Tom and Mark, Roger},
+  title = {{MIMIC-III Clinical Database}},
+  publisher = {PhysioNet},
+  year = {2016},
+  note = {Version 1.4},
+  doi = {10.13026/C2XW26},
+  url = {https://doi.org/10.13026/C2XW26}
+}
+
+@article{johnson2016mimic,
+  title = {{MIMIC-III}, a freely accessible critical care database},
+  author = {Johnson, Alistair E. W. and Pollard, Tom J. and Shen, Lu and Lehman, Li-wei H. and Feng, Mengling and Ghassemi, Mohammad and Moody, Benjamin and Szolovits, Peter and Celi, Leo Anthony and Mark, Roger G.},
+  journal = {Scientific Data},
+  volume = {3},
+  pages = {160035},
+  year = {2016},
+  doi = {10.1038/sdata.2016.35}
+}
+```
+
+For citing MEDS in general:
+
+```bibtex
+@article{mcdermott2026meds,
+  title={MEDS—An Emerging Data Standard and Ecosystem for Health AI Research},
+  author={McDermott, Matthew BA and Steinberg, Ethan and Fries, Jason A and van de Water, Robin P and Pang, Chao and Rockenschaub, Patrick and Renc, Pawel and Oh, Jungwoo and Stankevi{\v{c}}i{\=u}t{\.e}, Kamil{\.e} and Xu, Justin and others},
+  journal={NEJM AI},
+  volume={3},
+  number={6},
+  pages={AIra2501253},
+  year={2026},
+  publisher={Massachusetts Medical Society}
+}
+```
+
+## License
+
+MIT for this code. The data keep the licence of their PhysioNet release (see the table above).
