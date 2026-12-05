@@ -1,9 +1,9 @@
 # MIMIC-III MEDS Extraction ETL
 
-[![tests](https://github.com/rvandewater/MIMIC_III_CareVue_MEDS/actions/workflows/tests.yaml/badge.svg)](https://github.com/rvandewater/MIMIC_III_CareVue_MEDS/actions/workflows/tests.yaml)
-[![code-quality](https://github.com/rvandewater/MIMIC_III_CareVue_MEDS/actions/workflows/code-quality-main.yaml/badge.svg)](https://github.com/rvandewater/MIMIC_III_CareVue_MEDS/actions/workflows/code-quality-main.yaml)
+[![tests](https://github.com/rvandewater/MIMIC_III_MEDS/actions/workflows/tests.yaml/badge.svg)](https://github.com/rvandewater/MIMIC_III_MEDS/actions/workflows/tests.yaml)
+[![code-quality](https://github.com/rvandewater/MIMIC_III_MEDS/actions/workflows/code-quality-main.yaml/badge.svg)](https://github.com/rvandewater/MIMIC_III_MEDS/actions/workflows/code-quality-main.yaml)
 ![python](https://img.shields.io/badge/python-%3E%3D3.11.4%2C%20%3C3.14-blue?logo=python&logoColor=white)
-[![license](https://img.shields.io/badge/License-MIT-green.svg?labelColor=gray)](https://github.com/rvandewater/MIMIC_III_CareVue_MEDS#license)
+[![license](https://img.shields.io/badge/License-MIT-green.svg?labelColor=gray)](https://github.com/rvandewater/MIMIC_III_MEDS#license)
 ![Static Badge](https://img.shields.io/badge/MEDS-0.4.1-blue)
 
 A [MEDS-Extract](https://github.com/mmcdermott/MEDS_extract) ETL that converts
@@ -51,7 +51,7 @@ stamps the release's version into `dataset.json`). The `overrides=` sets the dat
 every table except `NOTEEVENTS` (free text, not read) and the MD5 lists, checks each file against the
 release's `SHA256SUMS.txt`, resumes after an interruption and skips files that already verify. Point
 `download_dest_dir=` at durable storage to reuse a download across output directories.
-[`scripts/get_mimic3_carevue.sh`](scripts/get_mimic3_carevue.sh) runs only the download (`--full`,
+[`scripts/get_mimic3.sh`](https://github.com/rvandewater/MIMIC_III_MEDS/blob/main/scripts/get_mimic3.sh) runs only the download (`--full`,
 `--demo`, `--list`; meant for an HPC login or transfer node).
 
 This one command runs the ETL and then enriches its code metadata with
@@ -75,10 +75,10 @@ run keeps them, so the same command resumes where it stopped. Add
 
 ## Configuration
 
-The pipeline is one file, [`src/MIMIC_III_CareVue_MEDS/messy.yaml`](src/MIMIC_III_CareVue_MEDS/messy.yaml),
+The pipeline is one file, [`src/MIMIC_III_MEDS/messy.yaml`](https://github.com/rvandewater/MIMIC_III_MEDS/blob/main/src/MIMIC_III_MEDS/messy.yaml),
 registered under the `MEDS_extract.pipelines` entry-point group as `MIMIC-III`. The package's only
 code is one small pre-stage, `mimic3_text_columns`
-([`text_columns_stage.py`](src/MIMIC_III_CareVue_MEDS/text_columns_stage.py)); see
+([`text_columns_stage.py`](https://github.com/rvandewater/MIMIC_III_MEDS/blob/main/src/MIMIC_III_MEDS/text_columns_stage.py)); see
 [ICD-9 procedure codes](#icd-9-procedure-codes).
 
 ### Raw data layout
@@ -240,7 +240,7 @@ MIMIC-III's `TRANSFERS.curr_careunit` names a care unit only for ICU locations (
 
 The ETL writes what MIMIC-III itself records. Links that MIMIC-III does not record, and parents among
 its own codes, are added afterwards by [suMEDS](https://github.com/rvandewater/suMEDS). The package
-ships the rules, [`src/MIMIC_III_CareVue_MEDS/sumeds_rules.yaml`](src/MIMIC_III_CareVue_MEDS/sumeds_rules.yaml),
+ships the rules, [`src/MIMIC_III_MEDS/sumeds_rules.yaml`](https://github.com/rvandewater/MIMIC_III_MEDS/blob/main/src/MIMIC_III_MEDS/sumeds_rules.yaml),
 registered in suMEDS's `sumeds.rules` entry-point group as `MIMIC-III`, so `--rules MIMIC-III` works
 for any suMEDS command. The spec runs them as its last stage. The ontology packs come from suMEDS's
 versioned ontology data (sumeds-ontologies), fetched from GitHub on first use and cached.
@@ -298,7 +298,7 @@ scripts/summary_stats.sh demo                                   # downloads the 
 
 Each prints how the statistics changed against the committed baseline before overwriting it. Add
 `--compare` to check a build without writing; it exits 1 when
-[`tests/regression/policy.yaml`](tests/regression/policy.yaml) flags an error. The
+[`tests/regression/policy.yaml`](https://github.com/rvandewater/MIMIC_III_MEDS/blob/main/tests/regression/policy.yaml) flags an error. The
 [Summary stats workflow](.github/workflows/summary-stats.yaml) warns when a pull request changes
 `src/` without regenerating the credentialed baselines.
 

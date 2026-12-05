@@ -12,7 +12,7 @@
 # interrupted runs and skips files that already verify. A re-run is cheap.
 #
 # Usage:
-#   ./get_mimic3_carevue.sh [--dest DIR] [--with-notes] [--list] [--full|--demo] [--concurrency N]
+#   ./get_mimic3.sh [--dest DIR] [--with-notes] [--list] [--full|--demo] [--concurrency N]
 #
 #   --dest DIR       where the tables go (default: $MIMIC3_CAREVUE_DIR, else ./mimic3-carevue-1.4)
 #   --full           the full MIMIC-III v1.4 instead of the CareVue subset (default dir ./mimiciii-1.4)

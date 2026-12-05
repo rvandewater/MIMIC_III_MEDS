@@ -16,7 +16,7 @@ and the ETL without its suMEDS enrichment with `skip_stages=[sumeds_enrich]` add
 from importlib.metadata import PackageNotFoundError, version
 from importlib.resources import files
 
-__package_name__ = "MIMIC_III_CareVue_MEDS"
+__package_name__ = "MIMIC_III_MEDS"
 # The distribution's name on PyPI, which differs from the import name.
 __distribution_name__ = "MIMIC-III-MEDS"
 try:

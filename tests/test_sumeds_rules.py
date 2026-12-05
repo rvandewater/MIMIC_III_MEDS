@@ -16,11 +16,9 @@ import yaml
 from dftly import Parser
 from sumeds import OntologyRules, load_rules, registered_rules
 
-from MIMIC_III_CareVue_MEDS import MESSY_CFG, PIPELINE_NAME, __package_name__
+from MIMIC_III_MEDS import MESSY_CFG, PIPELINE_NAME, __package_name__
 
-RULES_FP = (
-    Path(__file__).parents[1] / "src" / "MIMIC_III_CareVue_MEDS" / "sumeds_rules.yaml"
-)
+RULES_FP = Path(__file__).parents[1] / "src" / "MIMIC_III_MEDS" / "sumeds_rules.yaml"
 
 
 @pytest.fixture(scope="module")

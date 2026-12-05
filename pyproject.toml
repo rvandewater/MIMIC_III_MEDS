@@ -14,8 +14,15 @@ readme = "README.md"
 # looser range here admits interpreters it cannot be installed on, and uv refuses to
 # resolve at all ("the requested Python version (>=3.11) does not satisfy Python>=3.11.4,<3.14").
 requires-python = ">=3.11.4,<3.14"
+keywords = ["MEDS", "MIMIC-III", "MIMIC", "EHR", "ETL", "MEDS-Extract", "PhysioNet", "critical care"]
 classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
@@ -51,21 +58,24 @@ docs = [
 # runnable as `meds-extract-run spec=MIMIC-III output_dir=...` (add `dataset_key=carevue` or
 # `dataset_key=demo` for the other releases).
 [project.entry-points."MEDS_extract.pipelines"]
-MIMIC-III = "MIMIC_III_CareVue_MEDS:messy.yaml"
+MIMIC-III = "MIMIC_III_MEDS:messy.yaml"
 
 # Registers the suMEDS rules under the same name, so the spec's `sumeds_enrich` stage and
 # `--rules MIMIC-III` find them.
 [project.entry-points."sumeds.rules"]
-MIMIC-III = "MIMIC_III_CareVue_MEDS:sumeds_rules.yaml"
+MIMIC-III = "MIMIC_III_MEDS:sumeds_rules.yaml"
 
 # The pre-stage the spec declares in `etl.pre_stages`: keeps the ICD-9 procedure codes as text.
 [project.entry-points."MEDS_transforms.stages"]
-mimic3_text_columns = "MIMIC_III_CareVue_MEDS.text_columns_stage:main"
+mimic3_text_columns = "MIMIC_III_MEDS.text_columns_stage:main"
 
 [project.urls]
-Homepage = "https://github.com/rvandewater/MIMIC_III_CareVue_MEDS"
-Issues = "https://github.com/rvandewater/MIMIC_III_CareVue_MEDS/issues"
+Homepage = "https://github.com/rvandewater/MIMIC_III_MEDS"
+Repository = "https://github.com/rvandewater/MIMIC_III_MEDS"
+Issues = "https://github.com/rvandewater/MIMIC_III_MEDS/issues"
+"Source data" = "https://physionet.org/content/mimiciii/1.4/"
+MEDS = "https://medical-event-data-standard.github.io/"
 
 [tool.setuptools.package-data]
 # Ship the MESSY config and the suMEDS rules with the code.
-MIMIC_III_CareVue_MEDS = ["messy.yaml", "sumeds_rules.yaml"]
+MIMIC_III_MEDS = ["messy.yaml", "sumeds_rules.yaml"]

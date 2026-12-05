@@ -5,6 +5,6 @@ authors:
   - family-names: "van de Water"
     given-names: "Robin Philippus"
     orcid: "https://orcid.org/0000-0002-2895-4872"
-url: "https://github.com/rvandewater/MIMIC_III_CareVue_MEDS"
-repository-code: "https://github.com/rvandewater/MIMIC_III_CareVue_MEDS"
+url: "https://github.com/rvandewater/MIMIC_III_MEDS"
+repository-code: "https://github.com/rvandewater/MIMIC_III_MEDS"
 license: "MIT"

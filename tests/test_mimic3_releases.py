@@ -10,7 +10,7 @@ import polars as pl
 import pytest
 from conftest import etl_args, read_events, run_command
 
-from MIMIC_III_CareVue_MEDS import RELEASES
+from MIMIC_III_MEDS import RELEASES
 
 
 def _codes_of(events: pl.DataFrame, prefix: str) -> set[str]:

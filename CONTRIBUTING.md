@@ -3,7 +3,7 @@
 This repository is a **MEDS-Extract 0.9 ETL**. Almost all of it is two declarative files: the MESSY
 config and the suMEDS rules that enrich its code metadata, which the config runs as its last stage.
 The one piece of Python is the `mimic3_text_columns` pre-stage
-([`text_columns_stage.py`](src/MIMIC_III_CareVue_MEDS/text_columns_stage.py)), which keeps the ICD-9
+([`text_columns_stage.py`](src/MIMIC_III_MEDS/text_columns_stage.py)), which keeps the ICD-9
 procedure codes as text; drop it once MEDS-Extract can declare column types
 ([MEDS_extract#143](https://github.com/mmcdermott/MEDS_extract/issues/143)).
 
@@ -29,20 +29,20 @@ Under MEDS-Transforms 0.2.x an ETL was a Python package: `pre_MEDS.py` reshaped 
 | `configs/event_configs.yaml`   | the event tables, written in [dftly](https://github.com/mmcdermott/dftly) |
 | `pre_MEDS.py`                  | `_table.joins` / `_table.cols`                                            |
 
-The file lives at [`src/MIMIC_III_CareVue_MEDS/messy.yaml`](src/MIMIC_III_CareVue_MEDS/messy.yaml) and is registered
+The file lives at [`src/MIMIC_III_MEDS/messy.yaml`](src/MIMIC_III_MEDS/messy.yaml) and is registered
 under the `MEDS_extract.pipelines` entry-point group in `pyproject.toml`:
 
 ```toml
 [project.entry-points."MEDS_extract.pipelines"]
-MIMIC-III = "MIMIC_III_CareVue_MEDS:messy.yaml"
+MIMIC-III = "MIMIC_III_MEDS:messy.yaml"
 
 [project.entry-points."sumeds.rules"]
-MIMIC-III = "MIMIC_III_CareVue_MEDS:sumeds_rules.yaml"
+MIMIC-III = "MIMIC_III_MEDS:sumeds_rules.yaml"
 ```
 
 Those values are **parsed, not imported** — each names a package and a data file inside it, which
 is why they do not look like normal `module:attribute` targets. The suMEDS rules
-([`src/MIMIC_III_CareVue_MEDS/sumeds_rules.yaml`](src/MIMIC_III_CareVue_MEDS/sumeds_rules.yaml)) are registered under the
+([`src/MIMIC_III_MEDS/sumeds_rules.yaml`](src/MIMIC_III_MEDS/sumeds_rules.yaml)) are registered under the
 same name as the spec, which is how the spec's `sumeds_enrich` stage finds them.
 
 ## Editing the config
@@ -114,7 +114,14 @@ uv build
 
 ## Release
 
-Bump and commit the project version before creating the matching tag:
+`.github/workflows/python-build.yaml` builds the distributions on every push and, on a tag push,
+publishes them to [PyPI](https://pypi.org/p/MIMIC-III-MEDS) with trusted publishing and creates a
+signed GitHub release. Before the first release, add a trusted publisher on PyPI (a "pending
+publisher" for the project `MIMIC-III-MEDS`): owner `rvandewater`, repository `MIMIC_III_MEDS`,
+workflow `python-build.yaml`, environment `pypi`. The first release is the version already in
+`pyproject.toml` (0.1.0): tag it without bumping.
+
+For later releases, bump and commit the project version before creating the matching tag:
 
 ```bash
 uv version --bump patch

@@ -9,7 +9,7 @@ several stages into a multi-hour extraction run.
 import pytest
 from MEDS_extract.config import MessyConfig
 
-from MIMIC_III_CareVue_MEDS import MESSY_CFG, PIPELINE_NAME, RELEASES
+from MIMIC_III_MEDS import MESSY_CFG, PIPELINE_NAME, RELEASES
 
 EXPECTED_TABLES = {
     "ADMISSIONS": {

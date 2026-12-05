@@ -14,7 +14,7 @@ import pytest
 import yaml
 from meds import CodeMetadataSchema
 
-from MIMIC_III_CareVue_MEDS import MESSY_CFG
+from MIMIC_III_MEDS import MESSY_CFG
 
 
 @pytest.fixture(scope="module")
