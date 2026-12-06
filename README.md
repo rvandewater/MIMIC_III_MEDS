@@ -2,6 +2,7 @@
 
 [![tests](https://github.com/rvandewater/MIMIC_III_MEDS/actions/workflows/tests.yaml/badge.svg)](https://github.com/rvandewater/MIMIC_III_MEDS/actions/workflows/tests.yaml)
 [![code-quality](https://github.com/rvandewater/MIMIC_III_MEDS/actions/workflows/code-quality-main.yaml/badge.svg)](https://github.com/rvandewater/MIMIC_III_MEDS/actions/workflows/code-quality-main.yaml)
+[![pypi](https://img.shields.io/pypi/v/MIMIC-III-MEDS)](https://pypi.org/project/MIMIC-III-MEDS/)
 ![python](https://img.shields.io/badge/python-%3E%3D3.11.4%2C%20%3C3.14-blue?logo=python&logoColor=white)
 [![license](https://img.shields.io/badge/License-MIT-green.svg?labelColor=gray)](https://github.com/rvandewater/MIMIC_III_MEDS#license)
 ![Static Badge](https://img.shields.io/badge/MEDS-0.4.1-blue)
