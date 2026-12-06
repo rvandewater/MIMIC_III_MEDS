@@ -119,7 +119,7 @@ publishes them to [PyPI](https://pypi.org/p/MIMIC-III-MEDS) with trusted publish
 signed GitHub release. Before the first release, add a trusted publisher on PyPI (a "pending
 publisher" for the project `MIMIC-III-MEDS`): owner `rvandewater`, repository `MIMIC_III_MEDS`,
 workflow `python-build.yaml`, environment `pypi`. The first release is the version already in
-`pyproject.toml` (0.1.0): tag it without bumping.
+`pyproject.toml` (0.0.1): tag it without bumping.
 
 For later releases, bump and commit the project version before creating the matching tag:
 
