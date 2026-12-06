@@ -49,6 +49,14 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked --extra tests
 
+      # The demo is immutable (v1.4), and the downloader skips a cached file only when it matches
+      # PhysioNet's SHA256SUMS, so a stale or partial cache is re-fetched rather than trusted.
+      - name: Cache the demo download
+        uses: actions/cache@v4
+        with:
+          path: mimic3_demo_raw
+          key: mimic-iii-demo-1.4-raw-v1
+
       - name: Download and build the demo
         run: |
           uv run --locked meds-extract-run spec=MIMIC-III dataset_key=demo \

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "MIMIC-III-MEDS"
-version = "0.0.1"
+version = "0.0.2"
 authors = [
   { name="Robin van de Water", email="robin.vandewater@hpi.de"},
 ]
