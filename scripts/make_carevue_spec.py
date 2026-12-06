@@ -69,24 +69,47 @@ def _replace_once(pattern: str, repl: str, text: str, what: str) -> str:
 def carevue_spec(messy: str) -> str:
     """The text of messy_carevue.yaml for the text of messy.yaml."""
     # The leading comment block, up to the `sources:` line.
-    text = _replace_once(r"\A(?:#.*\n|\n)*(?=^sources:$)", HEADER + "\n", messy, "header comment")
+    text = _replace_once(
+        r"\A(?:#.*\n|\n)*(?=^sources:$)", HEADER + "\n", messy, "header comment"
+    )
     # The comment lines right above the `dataset:` bucket (back to a bare `#` line or the previous
     # key), and the bucket's own lines, whose base URL is switched to the CareVue project.
-    bucket = re.search(r"(?:^  # .*\n)*^  dataset:\n(?:^    .*\n)+", text, flags=re.MULTILINE)
+    bucket = re.search(
+        r"(?:^  # .*\n)*^  dataset:\n(?:^    .*\n)+", text, flags=re.MULTILINE
+    )
     if bucket is None:
-        raise SystemExit(f"{SOURCE.name}: no `dataset:` source bucket; update {Path(__file__).name}.")
+        raise SystemExit(
+            f"{SOURCE.name}: no `dataset:` source bucket; update {Path(__file__).name}."
+        )
     body = bucket.group(0)[bucket.group(0).index("  dataset:\n") :]
-    old_url, new_url = "https://physionet.org/files/mimiciii/", "https://physionet.org/files/mimic3-carevue/"
+    old_url, new_url = (
+        "https://physionet.org/files/mimiciii/",
+        "https://physionet.org/files/mimic3-carevue/",
+    )
     if body.count(old_url) != 1:
-        raise SystemExit(f"{SOURCE.name}: the `dataset` bucket should name {old_url} once.")
-    text = text[: bucket.start()] + DATASET_BUCKET_COMMENT + body.replace(old_url, new_url) + text[bucket.end() :]
+        raise SystemExit(
+            f"{SOURCE.name}: the `dataset` bucket should name {old_url} once."
+        )
+    text = (
+        text[: bucket.start()]
+        + DATASET_BUCKET_COMMENT
+        + body.replace(old_url, new_url)
+        + text[bucket.end() :]
+    )
     # `etl.dataset_name` and the comment lines right above it.
-    return _replace_once(r"(?:^  # .*\n)*^  dataset_name: MIMIC-III\n", DATASET_NAME, text, "etl.dataset_name")
+    return _replace_once(
+        r"(?:^  # .*\n)*^  dataset_name: MIMIC-III\n",
+        DATASET_NAME,
+        text,
+        "etl.dataset_name",
+    )
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--check", action="store_true", help="only check that the file is up to date")
+    parser.add_argument(
+        "--check", action="store_true", help="only check that the file is up to date"
+    )
     args = parser.parse_args()
     expected = carevue_spec(SOURCE.read_text())
     if args.check:
