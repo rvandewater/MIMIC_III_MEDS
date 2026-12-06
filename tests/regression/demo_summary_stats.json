@@ -280,8 +280,8 @@
     }
   },
   "dataset": {
-    "created_at": "2026-12-05T20:00:01.851620+00:00",
-    "dataset_name": "MIMIC-III-Demo",
+    "created_at": "2026-12-06T17:23:13.521854+00:00",
+    "dataset_name": "MIMIC-III",
     "dataset_version": "1.4:0.0.1",
     "etl_name": "MEDS_transforms",
     "etl_version": "0.7.4",
@@ -314,7 +314,7 @@
         ]
       },
       "enriched": true,
-      "enriched_at": "2026-12-05T20:00:06Z",
+      "enriched_at": "2026-12-06T17:23:18Z",
       "ontology_source": "rvandewater/sumeds-ontologies@v0.2.0",
       "options": {
         "child_codes": false,
@@ -336,7 +336,7 @@
       "data/train/0.parquet": "sha256:9065e7a2ed6fb5235903f728ccf3e2163d3147f45c9da0c72dadb2fca43d3ec3",
       "data/tuning/0.parquet": "sha256:1084d43d56765fd2693f54fcb5f20f463b07e457895591d0f95ba7e1e712910a",
       "metadata/codes.parquet": "sha256:3c970209191e4f5581566ce53f0f85d7376ace6e9e5b7feeada55a8c19f26139",
-      "metadata/dataset.json": "sha256:a610d871880674314b51b6af074124c2b77bb9a37a935082cf887588131f387e",
+      "metadata/dataset.json": "sha256:3ab6d1fe2e238bf5ade740fe84b76307b360d518ecb4c0e9a81d6b0965875a0f",
       "metadata/subject_splits.parquet": "sha256:b5da52e29a6b7cc501648bc6b82177d7d9cc9aed4dc77bd0d8ba50e6638c077b"
     },
     "code_metadata": "sha256:9e44443b8344882659de3a7be24a1091734adb99544387351dbba08e6bf6b0fb",
@@ -345,12 +345,12 @@
       "digest": "sha256:ab77392ec4e317e818eef41476dae1a5e71a477aa1788962f18621a03fa3db22",
       "n_files": 3
     },
-    "dataset_metadata": "sha256:1aa2b72a56ccf66704f02eeec34e08d02361c4d648e7a46bd7f569173f1bad54",
+    "dataset_metadata": "sha256:8f001fdfc7238ebac232fda702c3a1aeeda754c4386cac373119e1036a9a8e01",
     "method": "files",
     "n_files": 6,
     "subject_splits": "sha256:de097c353a54aea0ff8692d83c401f5d2240354240228141cce44cdeba0eefdd"
   },
-  "extracted_at": "2026-12-05T20:00:56.789550",
+  "extracted_at": "2026-12-06T17:23:51.983521",
   "layout": {
     "code_metadata_columns": {
       "code": "String",

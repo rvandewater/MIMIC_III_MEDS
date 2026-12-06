@@ -54,14 +54,16 @@ docs = [
   "mkdocs-git-revision-date-localized-plugin==1.2.6"
 ]
 
-# Registers the bundled MESSY file as a MEDS-Extract dataset pipeline, so the whole ETL is
-# runnable as `meds-extract-run spec=MIMIC-III output_dir=...` (add `dataset_key=carevue` or
-# `dataset_key=demo` for the other releases).
+# Registers the bundled MESSY files as MEDS-Extract dataset pipelines, so the whole ETL is runnable as
+# `meds-extract-run spec=MIMIC-III output_dir=...` (full MIMIC-III; add `dataset_key=demo` for the open
+# demo) and `meds-extract-run spec=MIMIC-III-CareVue output_dir=...` (the CareVue subset).
+# messy_carevue.yaml is generated from messy.yaml by scripts/make_carevue_spec.py.
 [project.entry-points."MEDS_extract.pipelines"]
 MIMIC-III = "MIMIC_III_MEDS:messy.yaml"
+MIMIC-III-CareVue = "MIMIC_III_MEDS:messy_carevue.yaml"
 
-# Registers the suMEDS rules under the same name, so the spec's `sumeds_enrich` stage and
-# `--rules MIMIC-III` find them.
+# Registers the suMEDS rules under the name `MIMIC-III`, so the specs' `sumeds_enrich` stage (both
+# specs name these rules) and `--rules MIMIC-III` find them.
 [project.entry-points."sumeds.rules"]
 MIMIC-III = "MIMIC_III_MEDS:sumeds_rules.yaml"
 
@@ -77,5 +79,5 @@ Issues = "https://github.com/rvandewater/MIMIC_III_MEDS/issues"
 MEDS = "https://medical-event-data-standard.github.io/"
 
 [tool.setuptools.package-data]
-# Ship the MESSY config and the suMEDS rules with the code.
-MIMIC_III_MEDS = ["messy.yaml", "sumeds_rules.yaml"]
+# Ship the MESSY configs and the suMEDS rules with the code.
+MIMIC_III_MEDS = ["messy.yaml", "messy_carevue.yaml", "sumeds_rules.yaml"]

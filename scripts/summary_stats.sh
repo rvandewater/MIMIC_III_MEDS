@@ -12,8 +12,9 @@
 #   scripts/summary_stats.sh KIND --meds-dir MEDS_DIR                     update from an existing build
 #   scripts/summary_stats.sh KIND ... --compare                           compare with the baseline instead
 #
-# KIND is one of: full (MIMIC-III v1.4), carevue (the CareVue subset), demo (the open demo; --input-dir
-# may be left out, the demo is then downloaded). Updating prints how the new statistics differ from the old baseline.
+# KIND is one of: full (MIMIC-III v1.4, spec=MIMIC-III), carevue (the CareVue subset,
+# spec=MIMIC-III-CareVue), demo (the open demo, spec=MIMIC-III dataset_key=demo; --input-dir may be
+# left out, the demo is then downloaded). Updating prints how the new statistics differ from the old baseline.
 # --compare writes nothing and exits 1 if tests/regression/policy.yaml flags an error.
 set -euo pipefail
 
@@ -34,18 +35,18 @@ die() {
 build() {
   local kind=$1 input=$2 output=$3
   # The documented one-command build: the ETL, then the spec's suMEDS enrichment stage. Each kind is
-  # a `sources:` bucket of the spec, built under the dataset name the README gives it.
-  local key name
+  # a registered spec and one of its `sources:` buckets; every build is named after its spec.
+  local spec key
   case $kind in
-    full) key=dataset name=MIMIC-III ;;
-    carevue) key=carevue name=MIMIC-III-CareVue ;;
-    demo) key=demo name=MIMIC-III-Demo ;;
+    full) spec=MIMIC-III key=dataset ;;
+    carevue) spec=MIMIC-III-CareVue key=dataset ;;
+    demo) spec=MIMIC-III key=demo ;;
     *) die "unknown kind '$kind' (expected one of: $KINDS)" ;;
   esac
   local where=(do_download=false input_dir="$input")
   [[ -z $input && $kind == demo ]] && where=(download_dest_dir="$output.raw")
-  uv run --frozen meds-extract-run spec=MIMIC-III dataset_key="$key" "${where[@]}" output_dir="$output" \
-    "overrides=['etl_metadata.dataset_name=$name']" >&2 && echo "$output"
+  uv run --frozen meds-extract-run spec="$spec" dataset_key="$key" "${where[@]}" output_dir="$output" \
+    >&2 && echo "$output"
 }
 
 stats() {

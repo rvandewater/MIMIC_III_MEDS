@@ -12,7 +12,7 @@ pip install MIMIC-III-MEDS
 export DATASET_DOWNLOAD_USERNAME=$PHYSIONET_USERNAME
 export DATASET_DOWNLOAD_PASSWORD=$PHYSIONET_PASSWORD
 
-meds-extract-run spec=MIMIC-III dataset_key=carevue output_dir=$ROOT_OUTPUT_DIR
+meds-extract-run spec=MIMIC-III-CareVue output_dir=$ROOT_OUTPUT_DIR
 ```
 
 ## What the 0.7 layout looks like
@@ -30,11 +30,13 @@ Under MEDS-Transforms 0.2.x an ETL was a Python package: `pre_MEDS.py` reshaped 
 | `pre_MEDS.py`                  | `_table.joins` / `_table.cols`                                            |
 
 The file lives at [`src/MIMIC_III_MEDS/messy.yaml`](src/MIMIC_III_MEDS/messy.yaml) and is registered
-under the `MEDS_extract.pipelines` entry-point group in `pyproject.toml`:
+under the `MEDS_extract.pipelines` entry-point group in `pyproject.toml`, next to the CareVue subset's
+spec, [`messy_carevue.yaml`](src/MIMIC_III_MEDS/messy_carevue.yaml):
 
 ```toml
 [project.entry-points."MEDS_extract.pipelines"]
 MIMIC-III = "MIMIC_III_MEDS:messy.yaml"
+MIMIC-III-CareVue = "MIMIC_III_MEDS:messy_carevue.yaml"
 
 [project.entry-points."sumeds.rules"]
 MIMIC-III = "MIMIC_III_MEDS:sumeds_rules.yaml"
@@ -43,9 +45,20 @@ MIMIC-III = "MIMIC_III_MEDS:sumeds_rules.yaml"
 Those values are **parsed, not imported** — each names a package and a data file inside it, which
 is why they do not look like normal `module:attribute` targets. The suMEDS rules
 ([`src/MIMIC_III_MEDS/sumeds_rules.yaml`](src/MIMIC_III_MEDS/sumeds_rules.yaml)) are registered under the
-same name as the spec, which is how the spec's `sumeds_enrich` stage finds them.
+name `MIMIC-III`, which both specs' `sumeds_enrich` stage names.
 
 ## Editing the config
+
+**Edit `messy.yaml`, never `messy_carevue.yaml`.** The CareVue spec is generated: MEDS-Extract has no
+way for one spec to extend another, so
+[`scripts/make_carevue_spec.py`](scripts/make_carevue_spec.py) copies `messy.yaml` with another header,
+`dataset` source bucket (the `mimic3-carevue` PhysioNet project) and `etl.dataset_name`. Rerun it after
+every change to `messy.yaml` and commit both files; `tests/test_messy_config.py` fails while they
+disagree.
+
+```bash
+scripts/make_carevue_spec.py
+```
 
 Three things bite newcomers, in rough order of how often:
 
@@ -74,8 +87,8 @@ uv run pre-commit run --all-files
 
 The credentialed releases cannot be downloaded in CI; the open demo is, and CI builds it and compares
 it with `tests/regression/demo_summary_stats.json`. The suite parses the config, checks the suMEDS
-rules, and runs `meds-extract-run spec=MIMIC-III` end to end over a tiny synthetic release (full and
-CareVue-shaped) ([`tests/conftest.py`](tests/conftest.py)), without its enrichment
+rules, and runs `meds-extract-run spec=MIMIC-III` and `spec=MIMIC-III-CareVue` end to end over a tiny
+synthetic release (full and CareVue-shaped) ([`tests/conftest.py`](tests/conftest.py)), without its enrichment
 stage and with it, offline against a synthetic ontology pack
 ([`tests/test_run_with_enrichment.py`](tests/test_run_with_enrichment.py)). Changes that affect
 the output should still be validated by running the ETL over the real release and comparing the

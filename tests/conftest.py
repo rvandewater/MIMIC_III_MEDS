@@ -289,11 +289,11 @@ def run_command(
     return result.stderr
 
 
-def etl_args(output_dir: Path, raw_dir: Path) -> list[str]:
-    """`meds-extract-run` over the synthetic release."""
+def etl_args(output_dir: Path, raw_dir: Path, spec: str = "MIMIC-III") -> list[str]:
+    """`meds-extract-run` of the registered `spec` over the synthetic release."""
     return [
         "meds-extract-run",
-        "spec=MIMIC-III",
+        f"spec={spec}",
         f"output_dir={output_dir}",
         "do_download=false",
         f"input_dir={raw_dir}",

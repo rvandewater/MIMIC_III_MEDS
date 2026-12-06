@@ -1,55 +1,53 @@
 # The complete MIMIC-III MEDS ETL. This one file *is* the ETL: `sources:` says where the raw data
 # comes from, `etl:` supplies the run options, and every other top-level key is a raw table whose
 # events are extracted from it. It is registered with `meds-extract-run` under the name `MIMIC-III`
-# (see pyproject.toml), and one spec builds three releases, chosen with `dataset_key`:
+# (see pyproject.toml), and builds the full release or, with `dataset_key=demo`, the open demo:
 #
-#     meds-extract-run spec=MIMIC-III output_dir=$OUT                      # full MIMIC-III v1.4
-#     meds-extract-run spec=MIMIC-III dataset_key=carevue output_dir=$OUT  # CareVue subset v1.4
-#     meds-extract-run spec=MIMIC-III dataset_key=demo output_dir=$OUT     # open 100-patient demo
+#     meds-extract-run spec=MIMIC-III output_dir=$OUT                   # full MIMIC-III v1.4
+#     meds-extract-run spec=MIMIC-III dataset_key=demo output_dir=$OUT  # open 100-patient demo
 #
-# The three releases share one layout (MIMIC-III v1.4: upper-case file names, lower-case column
-# names), so the event blocks below are the same for all of them. See "Releases" in the README.
+# The CareVue subset is a dataset of its own, `MIMIC-III-CareVue`, with its own spec,
+# messy_carevue.yaml: a copy of this file that scripts/make_carevue_spec.py writes with only the
+# header, the `dataset` source bucket and `etl.dataset_name` changed. Rerun the script after every
+# change here (a test fails while the copy is out of date). It is registered under its dataset name:
+#
+#     meds-extract-run spec=MIMIC-III-CareVue output_dir=$OUT  # CareVue subset v1.4
+#
+# The releases share one layout (MIMIC-III v1.4: upper-case file names, lower-case column names), so
+# the event blocks below are the same for all of them. See the README.
 
 sources:
   # The release version of each bucket. `meds-extract-run` stamps the selected bucket's entry into
   # `metadata/dataset.json` as `dataset_version`, `<release>:<ETL version>`.
   dataset_version:
     dataset: "1.4"
-    carevue: "1.4"
     demo: "1.4"
-  # NOTEEVENTS is free text, which this ETL does not read; checksum_md5_* are MD5 lists, replaced by
-  # the SHA-256 check of the release's SHA256SUMS.txt. File names are upper case in all three
-  # releases; the lower-case globs cover a re-export with lower-case names.
+  # Every bucket skips NOTEEVENTS, free text, which this ETL does not read, and checksum_md5_*, MD5
+  # lists, replaced by the SHA-256 check of the release's SHA256SUMS.txt. File names are upper case
+  # in all releases; the lower-case globs cover a re-export with lower-case names.
+  #
+  # The full MIMIC-III v1.4 release (credentialed).
   dataset:
     - type: physionet
       base_url: https://physionet.org/files/mimiciii/${sources.dataset_version.dataset}
       username: ${oc.env:DATASET_DOWNLOAD_USERNAME}
       password: ${oc.env:DATASET_DOWNLOAD_PASSWORD}
       exclude: ["NOTEEVENTS*", "noteevents*", "checksum_md5_*"]
-  # The CareVue subset: MIMIC-III patients with a CareVue ICU stay who are not in MIMIC-IV
-  # (admissions 2001-2008). Its INPUTEVENTS_MV and PROCEDUREEVENTS_MV are empty (no MetaVision
-  # stays) but are still downloaded: the spec reads them, and an empty table gives no events.
-  carevue:
-    - type: physionet
-      base_url: https://physionet.org/files/mimic3-carevue/${sources.dataset_version.carevue}
-      username: ${oc.env:DATASET_DOWNLOAD_USERNAME}
-      password: ${oc.env:DATASET_DOWNLOAD_PASSWORD}
-      exclude: ["NOTEEVENTS*", "noteevents*", "checksum_md5_*"]
-  # Open access (ODbL), no credentials: CI and quick checks.
+  # The open MIMIC-III demo v1.4 (100 patients, ODbL, no credentials): CI and quick checks.
   demo:
     - type: physionet
       base_url: https://physionet.org/files/mimiciii-demo/${sources.dataset_version.demo}
       exclude: ["NOTEEVENTS*", "noteevents*", "checksum_md5_*"]
 
 etl:
-  # `meds-extract-run` defaults the dataset name to the registered name; this makes a spec loaded by
-  # path self-describing. The CareVue build names itself MIMIC-III-CareVue with
-  # "overrides=['etl_metadata.dataset_name=MIMIC-III-CareVue']" (see the README).
+  # The name `metadata/dataset.json` records (`meds-extract-run` would default to the registered
+  # name; this makes the spec self-describing when loaded by path). The demo build is named MIMIC-III
+  # too, as MIMIC-IV's and eICU's demo builds carry their dataset's name.
   dataset_name: MIMIC-III
   # Delete the <output_dir>/<stage> dirs after a successful run; keep: "overrides=['cleanup_intermediates=false']"
   cleanup_intermediates: true
   n_subjects_per_shard: 1000
-  # No `license` or `description_uri`: this one spec builds the credentialed releases and the open
+  # No `license` or `description_uri`: each spec builds a credentialed release and the open
   # demo, whose licences (PhysioNet Credentialed Health Data License 1.5.0 vs ODbL 1.0) and PhysioNet
   # pages differ, and these options cannot follow `dataset_key`. The README lists them per release.
   #

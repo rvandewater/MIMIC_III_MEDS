@@ -2,15 +2,17 @@
 
 The pipeline is `messy.yaml`, registered under the `MEDS_extract.pipelines` entry-point group as
 `MIMIC-III`, and its suMEDS enrichment rules are `sumeds_rules.yaml`, registered under the same
-name in the `sumeds.rules` group. The only code is the `mimic3_text_columns` pre-stage
-(`text_columns_stage.py`), which keeps the ICD-9 procedure codes as text. One spec builds three
-releases, chosen with `dataset_key`:
+name in the `sumeds.rules` group. The CareVue subset is a dataset of its own with its own spec,
+`messy_carevue.yaml` (generated from `messy.yaml` by `scripts/make_carevue_spec.py`), registered
+as `MIMIC-III-CareVue`. The only code is the `mimic3_text_columns` pre-stage
+(`text_columns_stage.py`), which keeps the ICD-9 procedure codes as text.
 
-    meds-extract-run spec=MIMIC-III output_dir=$OUTPUT_DIR                      # full MIMIC-III
-    meds-extract-run spec=MIMIC-III dataset_key=carevue output_dir=$OUTPUT_DIR  # CareVue subset
-    meds-extract-run spec=MIMIC-III dataset_key=demo output_dir=$OUTPUT_DIR     # open demo
+    meds-extract-run spec=MIMIC-III output_dir=$OUTPUT_DIR                   # full MIMIC-III
+    meds-extract-run spec=MIMIC-III dataset_key=demo output_dir=$OUTPUT_DIR  # open demo
+    meds-extract-run spec=MIMIC-III-CareVue output_dir=$OUTPUT_DIR           # CareVue subset
 
-and the ETL without its suMEDS enrichment with `skip_stages=[sumeds_enrich]` added.
+Each spec names its builds after itself, the demo build included; `skip_stages=[sumeds_enrich]`
+runs the ETL without its suMEDS enrichment.
 """
 
 from importlib.metadata import PackageNotFoundError, version
@@ -24,25 +26,34 @@ try:
 except PackageNotFoundError:  # pragma: no cover
     __version__ = "unknown"
 
-# The name this ETL registers under `MEDS_extract.pipelines` and its rules under `sumeds.rules`;
-# `meds-extract-run spec=MIMIC-III` and the spec's `sumeds_enrich` stage resolve it, and
-# MEDS-Extract uses it as the default dataset name.
+# The name the MIMIC-III spec registers under `MEDS_extract.pipelines` and the suMEDS rules (used by
+# both specs) under `sumeds.rules`; `meds-extract-run spec=MIMIC-III` and the specs' `sumeds_enrich`
+# stage resolve it.
 PIPELINE_NAME = "MIMIC-III"
-
-# The `sources:` buckets of the spec (`dataset_key=...`) and the dataset name each release's MEDS
-# build should carry. `dataset` is the default bucket.
-RELEASES = {
-    "dataset": "MIMIC-III",
-    "carevue": "MIMIC-III-CareVue",
-    "demo": "MIMIC-III-Demo",
-}
+# The name the CareVue subset's spec registers under `MEDS_extract.pipelines`.
+CAREVUE_PIPELINE_NAME = "MIMIC-III-CareVue"
 
 MESSY_CFG = files(__package_name__).joinpath("messy.yaml")
+CAREVUE_MESSY_CFG = files(__package_name__).joinpath("messy_carevue.yaml")
+
+# Each registered spec, its file, and its `sources:` buckets (`dataset_key=...`; `dataset` is the
+# default) with the dataset name every build carries: a spec's name, for the demo build as well.
+SPECS = {PIPELINE_NAME: MESSY_CFG, CAREVUE_PIPELINE_NAME: CAREVUE_MESSY_CFG}
+RELEASES = {
+    PIPELINE_NAME: {"dataset": "MIMIC-III", "demo": "MIMIC-III"},
+    CAREVUE_PIPELINE_NAME: {
+        "dataset": "MIMIC-III-CareVue",
+        "demo": "MIMIC-III-CareVue",
+    },
+}
 
 __all__ = [
+    "CAREVUE_MESSY_CFG",
+    "CAREVUE_PIPELINE_NAME",
     "MESSY_CFG",
     "PIPELINE_NAME",
     "RELEASES",
+    "SPECS",
     "__distribution_name__",
     "__package_name__",
     "__version__",

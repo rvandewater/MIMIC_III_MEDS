@@ -10,13 +10,17 @@
 A [MEDS-Extract](https://github.com/mmcdermott/MEDS_extract) ETL that converts
 [MIMIC-III](https://physionet.org/content/mimiciii/1.4/) v1.4 (critical care data from the Beth
 Israel Deaconess Medical Center, 2001–2012) to the [MEDS](https://medical-event-data-standard.github.io/)
-format. One spec builds three releases of the same layout:
+format. It builds three releases of the same layout with two specs, one per dataset:
 
-| Release                                                                         | `dataset_key`       | Dataset name in `dataset.json` | Access and licence                                                      |
-| ------------------------------------------------------------------------------- | ------------------- | ------------------------------ | ----------------------------------------------------------------------- |
-| [MIMIC-III Clinical Database v1.4](https://physionet.org/content/mimiciii/1.4/) | `dataset` (default) | `MIMIC-III`                    | credentialed; PhysioNet Credentialed Health Data License 1.5.0          |
-| [CareVue subset v1.4](https://physionet.org/content/mimic3-carevue/1.4/)        | `carevue`           | `MIMIC-III-CareVue`            | credentialed; PhysioNet Credentialed Health Data License 1.5.0          |
-| [Demo v1.4](https://physionet.org/content/mimiciii-demo/1.4/)                   | `demo`              | `MIMIC-III-Demo`               | open (100 patients); Open Data Commons Open Database License (ODbL) 1.0 |
+| Release                                                                         | Spec and `dataset_key`              | Dataset name in `dataset.json` | Access and licence                                                      |
+| ------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------ | ----------------------------------------------------------------------- |
+| [MIMIC-III Clinical Database v1.4](https://physionet.org/content/mimiciii/1.4/) | `spec=MIMIC-III`                    | `MIMIC-III`                    | credentialed; PhysioNet Credentialed Health Data License 1.5.0          |
+| [CareVue subset v1.4](https://physionet.org/content/mimic3-carevue/1.4/)        | `spec=MIMIC-III-CareVue`            | `MIMIC-III-CareVue`            | credentialed; PhysioNet Credentialed Health Data License 1.5.0          |
+| [Demo v1.4](https://physionet.org/content/mimiciii-demo/1.4/)                   | `dataset_key=demo` with either spec | the spec's name                | open (100 patients); Open Data Commons Open Database License (ODbL) 1.0 |
+
+Every build is named after its spec, the demo build included, as the demo builds of MIMIC-IV and
+eICU carry their dataset's name: `spec=MIMIC-III dataset_key=demo` is named `MIMIC-III` and
+`spec=MIMIC-III-CareVue dataset_key=demo` `MIMIC-III-CareVue`. Both demo builds are the same data.
 
 **The CareVue subset** is the release meant for benchmarking next to MIMIC-IV, and the one
 registered in [MEDS-DEV](https://github.com/Medical-Event-Data-Standard/MEDS-DEV). Full MIMIC-III
@@ -35,20 +39,17 @@ export DATASET_DOWNLOAD_USERNAME=... # your PhysioNet username
 export DATASET_DOWNLOAD_PASSWORD=... # and password
 
 # The CareVue subset, as MEDS-DEV builds it
-meds-extract-run spec=MIMIC-III dataset_key=carevue output_dir=$OUTPUT_DIR \
-  "overrides=['etl_metadata.dataset_name=MIMIC-III-CareVue']"
+meds-extract-run spec=MIMIC-III-CareVue output_dir=$OUTPUT_DIR
 
 # Full MIMIC-III v1.4
 meds-extract-run spec=MIMIC-III output_dir=$OUTPUT_DIR
 
-# The open demo (no credentials)
-meds-extract-run spec=MIMIC-III dataset_key=demo output_dir=$OUTPUT_DIR \
-  "overrides=['etl_metadata.dataset_name=MIMIC-III-Demo']"
+# The open demo (no credentials); MEDS-DEV's demo build of MIMIC-III-CareVue uses spec=MIMIC-III-CareVue
+meds-extract-run spec=MIMIC-III dataset_key=demo output_dir=$OUTPUT_DIR
 ```
 
-With the data already on disk, add `do_download=false input_dir=$RAW_DIR` (keep `dataset_key`, which
-stamps the release's version into `dataset.json`). The `overrides=` sets the dataset name that
-`metadata/dataset.json` records; without it every build is called `MIMIC-III`. The download fetches
+With the data already on disk, add `do_download=false input_dir=$RAW_DIR` (keep `dataset_key=demo`
+for the demo, which stamps the release's version into `dataset.json`). The download fetches
 every table except `NOTEEVENTS` (free text, not read) and the MD5 lists, checks each file against the
 release's `SHA256SUMS.txt`, resumes after an interruption and skips files that already verify. Point
 `download_dest_dir=` at durable storage to reuse a download across output directories.
@@ -77,7 +78,13 @@ run keeps them, so the same command resumes where it stopped. Add
 ## Configuration
 
 The pipeline is one file, [`src/MIMIC_III_MEDS/messy.yaml`](https://github.com/rvandewater/MIMIC_III_MEDS/blob/main/src/MIMIC_III_MEDS/messy.yaml),
-registered under the `MEDS_extract.pipelines` entry-point group as `MIMIC-III`. The package's only
+registered under the `MEDS_extract.pipelines` entry-point group as `MIMIC-III`. The CareVue subset's
+spec, [`messy_carevue.yaml`](https://github.com/rvandewater/MIMIC_III_MEDS/blob/main/src/MIMIC_III_MEDS/messy_carevue.yaml),
+registered as `MIMIC-III-CareVue`, is a copy of it with another `dataset` source bucket and dataset
+name, written by
+[`scripts/make_carevue_spec.py`](https://github.com/rvandewater/MIMIC_III_MEDS/blob/main/scripts/make_carevue_spec.py)
+(MEDS-Extract has no way for one spec to extend another). Edit `messy.yaml` and rerun the script; a
+test fails while the copy is out of date. The package's only
 code is one small pre-stage, `mimic3_text_columns`
 ([`text_columns_stage.py`](https://github.com/rvandewater/MIMIC_III_MEDS/blob/main/src/MIMIC_III_MEDS/text_columns_stage.py)); see
 [ICD-9 procedure codes](#icd-9-procedure-codes).
@@ -275,7 +282,7 @@ On a cluster whose compute nodes have no internet, fill a shared cache from a lo
 ```bash
 export XDG_CACHE_HOME=/shared/project/cache
 suMEDS-enrich --prefetch --rules MIMIC-III   # on the login node
-meds-extract-run spec=MIMIC-III dataset_key=carevue output_dir=$OUTPUT_DIR "overrides=['++stage_cfg.offline=true']"
+meds-extract-run spec=MIMIC-III-CareVue output_dir=$OUTPUT_DIR "overrides=['++stage_cfg.offline=true']"
 ```
 
 The stage takes the `suMEDS-enrich` options as `"overrides=['++stage_cfg.<option>=...']"` (for
@@ -288,8 +295,8 @@ example `strict=true` to make a failed enrichment fail the run).
 the MEDS datasets this ETL builds: counts, digests of the code vocabulary, value and time
 distributions, code-metadata coverage, splits and schema. They name no code and report no cell of fewer
 than 20 subjects and no minimum or maximum, which is what makes them safe to publish. Kinds: `demo`
-(rebuilt and compared in CI), `carevue` and `full` (credentialed; regenerated by whoever changes the
-ETL). The `demo` and `carevue` baselines are committed (`carevue` from a 0.0.1 build of the CareVue
+(`spec=MIMIC-III dataset_key=demo`, rebuilt and compared in CI), `carevue` (`spec=MIMIC-III-CareVue`)
+and `full` (`spec=MIMIC-III`) (both credentialed; regenerated by whoever changes the ETL). The `demo` and `carevue` baselines are committed (`carevue` from a 0.0.1 build of the CareVue
 subset); there is no `full` baseline yet. The
 [Datasets page](https://medical-event-data-standard.github.io/datasets) of the MEDS website charts the
 committed baselines.

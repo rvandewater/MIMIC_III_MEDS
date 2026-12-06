@@ -10,7 +10,7 @@ import polars as pl
 import pytest
 from conftest import etl_args, read_events, run_command
 
-from MIMIC_III_MEDS import RELEASES
+from MIMIC_III_MEDS import CAREVUE_PIPELINE_NAME
 
 
 def _codes_of(events: pl.DataFrame, prefix: str) -> set[str]:
@@ -133,14 +133,12 @@ def test_demographics_are_not_coalesced(events: pl.DataFrame):
 
 @pytest.fixture(scope="module")
 def carevue_output(tmp_path_factory, carevue_raw_dir: Path) -> Path:
-    """The CareVue build as MEDS-DEV runs it: `dataset_key=carevue` and the dataset name set."""
+    """The CareVue build as MEDS-DEV runs it: `spec=MIMIC-III-CareVue`, no key and no override."""
     output_dir = tmp_path_factory.mktemp("mimic3_carevue") / "MEDS_cohort"
     run_command(
         [
-            *etl_args(output_dir, carevue_raw_dir),
-            "dataset_key=carevue",
+            *etl_args(output_dir, carevue_raw_dir, spec=CAREVUE_PIPELINE_NAME),
             "skip_stages=[sumeds_enrich]",
-            f"overrides=['etl_metadata.dataset_name={RELEASES['carevue']}']",
         ]
     )
     return output_dir

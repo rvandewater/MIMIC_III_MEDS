@@ -1,0 +1,629 @@
+# GENERATED FILE, DO NOT EDIT. scripts/make_carevue_spec.py writes it from messy.yaml, the MIMIC-III
+# spec, changing only this header, the `dataset` source bucket and `etl.dataset_name`. Edit messy.yaml
+# and rerun the script; tests/test_messy_config.py fails while this file is out of date.
+#
+# The MIMIC-III Clinical Database CareVue subset v1.4 as a MEDS dataset of its own, registered with
+# `meds-extract-run` under the name `MIMIC-III-CareVue` (see pyproject.toml). Every build of this spec
+# is named MIMIC-III-CareVue, the demo build (the open MIMIC-III demo, for quick checks) included:
+#
+#     meds-extract-run spec=MIMIC-III-CareVue output_dir=$OUT                   # CareVue subset v1.4
+#     meds-extract-run spec=MIMIC-III-CareVue dataset_key=demo output_dir=$OUT  # open 100-patient demo
+#
+# The CareVue subset has MIMIC-III's layout, with every table present, so the event blocks below are
+# the same as in messy.yaml. See the README.
+
+sources:
+  # The release version of each bucket. `meds-extract-run` stamps the selected bucket's entry into
+  # `metadata/dataset.json` as `dataset_version`, `<release>:<ETL version>`.
+  dataset_version:
+    dataset: "1.4"
+    demo: "1.4"
+  # Every bucket skips NOTEEVENTS, free text, which this ETL does not read, and checksum_md5_*, MD5
+  # lists, replaced by the SHA-256 check of the release's SHA256SUMS.txt. File names are upper case
+  # in all releases; the lower-case globs cover a re-export with lower-case names.
+  #
+  # The CareVue subset v1.4 (credentialed): MIMIC-III patients with a CareVue ICU stay who are not in
+  # MIMIC-IV (admissions 2001-2008). Its INPUTEVENTS_MV and PROCEDUREEVENTS_MV are empty (no
+  # MetaVision stays) but are still downloaded: the spec reads them, and an empty table gives no events.
+  dataset:
+    - type: physionet
+      base_url: https://physionet.org/files/mimic3-carevue/${sources.dataset_version.dataset}
+      username: ${oc.env:DATASET_DOWNLOAD_USERNAME}
+      password: ${oc.env:DATASET_DOWNLOAD_PASSWORD}
+      exclude: ["NOTEEVENTS*", "noteevents*", "checksum_md5_*"]
+  # The open MIMIC-III demo v1.4 (100 patients, ODbL, no credentials): CI and quick checks.
+  demo:
+    - type: physionet
+      base_url: https://physionet.org/files/mimiciii-demo/${sources.dataset_version.demo}
+      exclude: ["NOTEEVENTS*", "noteevents*", "checksum_md5_*"]
+
+etl:
+  # The name `metadata/dataset.json` records, for the CareVue subset and for the demo build alike.
+  dataset_name: MIMIC-III-CareVue
+  # Delete the <output_dir>/<stage> dirs after a successful run; keep: "overrides=['cleanup_intermediates=false']"
+  cleanup_intermediates: true
+  n_subjects_per_shard: 1000
+  # No `license` or `description_uri`: each spec builds a credentialed release and the open
+  # demo, whose licences (PhysioNet Credentialed Health Data License 1.5.0 vs ODbL 1.0) and PhysioNet
+  # pages differ, and these options cannot follow `dataset_key`. The README lists them per release.
+  #
+  # The admission, ICU stay and order keys. Every other extension column is listed under
+  # `other_extension_columns` in `dataset.json`.
+  raw_source_id_columns: [hadm_id, icustay_id, order_id, link_order_id]
+  # The ICD-9 procedure tables, re-read with `icd9_code` as text before the ETL proper. MEDS-Extract
+  # types every CSV column from its values, and these codes are digits only, so it would read them
+  # as integers and drop the leading zeros (`0331`, Insertion of totally implantable vascular access
+  # device, would become `331`, Thoracoscopic lung biopsy). See "ICD-9 procedure codes" in the README.
+  pre_stages:
+    - mimic3_text_columns:
+        columns:
+          PROCEDURES_ICD: [icd9_code]
+          D_ICD_PROCEDURES: [icd9_code]
+  # After the canonical stages, suMEDS adds titles and parent codes to `metadata/codes.parquet` and
+  # records the result in `dataset.json` under `sumeds_enrichment`. If it cannot (no internet, say),
+  # the ETL still succeeds, unenriched, and `suMEDS-enrich <output_dir>` finishes it later.
+  #
+  # Before it, suMEDS's `sumeds_link_unit_siblings` (suMEDS's docs/unit_siblings.md) gives codes that
+  # differ only in their unit the code without the unit as parent, and adds a row for that parent
+  # code; a code whose unit was not recorded (`…//UNK`) joins its item's siblings. With
+  # `link_single_units`, a code ending in its unit gets its stem also when its item has one unit, so
+  # that every prescription and MetaVision infusion start pairs with its end by stem (alignEHR#53);
+  # `unknown_unit_prefixes` does the same for those codes without a recorded unit (`…//UNK`). Only
+  # those prefixes: `UNK` elsewhere (`TRANSFER_TO//discharge//UNK`) is no unit. It runs first, before
+  # unit normalisation, so that the enrichment, also a later `suMEDS-enrich`, sees the finished list.
+  post_stages:
+    - sumeds_link_unit_siblings:
+        link_single_units: true
+        unknown_unit_prefixes:
+          [
+            MEDICATION//START//,
+            INFUSION//START//,
+            INFUSION//END//,
+            INFUSION//AMOUNT//,
+            INFUSION//RATE//,
+          ]
+    # One UCUM spelling for every `unit` (suMEDS's shared table, e.g. `Cel`, `mm[Hg]`, `mg/dL`); the
+    # spelling as recorded stays in `unit_source_value`, and an unknown spelling is kept as it is.
+    - sumeds_normalize_units
+    - sumeds_enrich: { rules: MIMIC-III }
+
+_defaults:
+  subject_id: $subject_id
+
+# The `_self` descriptions name the MIMIC-III table and column each code component comes from
+# (https://mimic.mit.edu/docs/iii/tables/).
+
+ADMISSIONS:
+  # ED_REGISTRATION and ED_OUT, like MEDS_BIRTH and MEDS_DEATH, are plain literals: MEDS-Extract
+  # (>= 0.8.1, mmcdermott/MEDS_extract#166) attaches `_self` metadata to literal codes, and a row
+  # whose time is null yields no event.
+  ed_registration:
+    code: ED_REGISTRATION
+    time: $edregtime::?"%Y-%m-%d %H:%M:%S"
+    _metadata:
+      _self:
+        description: >-
+          "Emergency department registration (time: MIMIC-III ADMISSIONS.edregtime)"
+  ed_out:
+    code: ED_OUT
+    time: $edouttime::?"%Y-%m-%d %H:%M:%S"
+    _metadata:
+      _self:
+        description: >-
+          "Emergency department discharge (time: MIMIC-III ADMISSIONS.edouttime)"
+  admission:
+    code: 'f"HOSPITAL_ADMISSION//{$admission_type ?? ''UNK''}//{$admission_location ?? ''UNK''}"'
+    time: $admittime::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    # The admitting diagnosis, free text written by the admitting clinician (ADMISSIONS.diagnosis),
+    # not a billed code. It is known at admission, so it is safe at this time.
+    text_value: $diagnosis
+    _metadata:
+      _self:
+        description: >-
+          f"Hospital admission; admission type: {$admission_type ?? 'UNK'} (MIMIC-III
+          ADMISSIONS.admission_type); location before arrival: {$admission_location ?? 'UNK'}
+          (ADMISSIONS.admission_location); text_value is the free-text admitting diagnosis
+          (ADMISSIONS.diagnosis)"
+  # Nulls are deliberately not coalesced here: a missing demographic should produce no event rather
+  # than an `INSURANCE//UNK` code. See "Demographics" in the README.
+  insurance:
+    code: f"INSURANCE//{$insurance}"
+    time: $admittime::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    _metadata:
+      _self:
+        description: >-
+          f"Insurance recorded for the hospital admission: {$insurance} (MIMIC-III ADMISSIONS.insurance)"
+  language:
+    code: f"LANGUAGE//{$language}"
+    time: $admittime::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    _metadata:
+      _self:
+        description: >-
+          f"Language recorded for the hospital admission: {$language} (MIMIC-III ADMISSIONS.language)"
+  marital_status:
+    code: f"MARITAL_STATUS//{$marital_status}"
+    time: $admittime::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    _metadata:
+      _self:
+        description: >-
+          f"Marital status recorded for the hospital admission: {$marital_status} (MIMIC-III
+          ADMISSIONS.marital_status)"
+  religion:
+    code: f"RELIGION//{$religion}"
+    time: $admittime::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    _metadata:
+      _self:
+        description: >-
+          f"Religion recorded for the hospital admission: {$religion} (MIMIC-III ADMISSIONS.religion)"
+  # `RACE`, as in MIMIC-IV: MIMIC-III's `ethnicity` holds the same race and ethnicity categories
+  # that MIMIC-IV (from v2.0) calls `race`, so the codes line up across the two datasets.
+  race:
+    code: f"RACE//{$ethnicity}"
+    time: $admittime::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    _metadata:
+      _self:
+        description: >-
+          f"Race and ethnicity recorded for the hospital admission: {$ethnicity} (MIMIC-III
+          ADMISSIONS.ethnicity)"
+  discharge:
+    code: 'f"HOSPITAL_DISCHARGE//{$discharge_location ?? ''UNK''}"'
+    time: $dischtime::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    _metadata:
+      _self:
+        description: >-
+          f"Hospital discharge; disposition after discharge: {$discharge_location ?? 'UNK'} (MIMIC-III
+          ADMISSIONS.discharge_location)"
+  # No death event here: the earliest `deathtime` is joined into PATIENTS (`_table.joins` there),
+  # which emits the subject's one MEDS_DEATH. See "Deaths" in the README.
+
+PATIENTS:
+  _table:
+    joins:
+      # The subject's earliest in-hospital death time. `min` over the fixed-width
+      # "%Y-%m-%d %H:%M:%S" strings is chronological.
+      ADMISSIONS: { key: subject_id, cols: { deathtime: min } }
+    cols:
+      dod_final: $deathtime ?? $dod
+  gender:
+    code: 'f"GENDER//{$gender ?? ''UNK''}"'
+    time: null
+    _metadata:
+      _self:
+        description: >-
+          f"Patient sex: {$gender ?? 'UNK'} (MIMIC-III PATIENTS.gender)"
+        # No `parent_codes`: the OMOP Gender tag (`Gender//F`, `Gender//M`) is added by suMEDS from
+        # `sumeds_rules.yaml`.
+  dob:
+    code: MEDS_BIRTH
+    time: $dob::?"%Y-%m-%d %H:%M:%S"
+    _metadata:
+      _self:
+        description: >-
+          "Birth (MEDS birth code), at MIMIC-III PATIENTS.dob, the date of birth shifted with the
+          subject's other dates. For patients older than 89 at their first admission MIMIC-III
+          shifts the date of birth a further 300 years back, so their age computes as about 300;
+          it is kept as recorded (see Birth in the README)"
+  death:
+    code: MEDS_DEATH
+    time: coalesce($dod_final::?"%Y-%m-%d %H:%M:%S", $dod_final::?"%Y-%m-%d")
+    _metadata:
+      _self:
+        description: >-
+          "Death (MEDS death code). Time: the subject's earliest MIMIC-III ADMISSIONS.deathtime (an
+          in-hospital death), else PATIENTS.dod, the date of death from the hospital record or the
+          Social Security death index (deaths up to years after discharge)"
+
+DIAGNOSES_ICD:
+  # Billed diagnoses carry no time of their own, so they are timed at the admission's discharge,
+  # when they are known. See "Event timing" in the README.
+  _table:
+    joins:
+      ADMISSIONS: { key: hadm_id, cols: [dischtime] }
+      # The title is joined into the events, not read in a `D_ICD_DIAGNOSES` metadata block, because
+      # MIMIC-III bills codes its dictionary does not list (in the CareVue subset 132 of 5,053
+      # codes, mostly codes retired before the dictionary's edition). A metadata block would leave
+      # them without a description and without the ICD-9-CM parent; here both come from the code.
+      D_ICD_DIAGNOSES: { key: icd9_code, cols: [long_title] }
+  diagnosis:
+    # MIMIC-III's diagnoses are ICD-9-CM only, so the edition component is a constant `9CM` (the
+    # codes are spelled as in MIMIC-IV, whose ICD-9 diagnoses are `DIAGNOSIS//ICD//9CM//...`). The
+    # code stays undotted, as recorded. `icd9_code` is read as text: every column holds V and E
+    # codes, so none loses leading zeros.
+    code: 'f"DIAGNOSIS//ICD//9CM//{$icd9_code ?? ''UNK''}"'
+    hadm_id: $hadm_id
+    time: $dischtime::?"%Y-%m-%d %H:%M:%S"
+    _metadata:
+      _self:
+        description: >-
+          coalesce($long_title, f"ICD-9-CM diagnosis code {$icd9_code ?? 'UNK'}, not in MIMIC-III's
+          D_ICD_DIAGNOSES (the title of its ICD9CM parent comes from suMEDS)")
+        # The dotted ICD-9-CM code: E codes take the dot after 4 characters, all others after 3; a
+        # code no longer than that stays undotted. A null code gives no parent.
+        parent_codes: >-
+          f"ICD9CM//{($icd9_code[0:4] + '.' + $icd9_code[4:]
+          if len_chars($icd9_code) > 4 else $icd9_code)
+          if (/^E/ in $icd9_code)
+          else ($icd9_code[0:3] + '.' + $icd9_code[3:]
+          if len_chars($icd9_code) > 3 else $icd9_code)}"
+
+PROCEDURES_ICD:
+  # Timed at discharge, like the diagnoses: PROCEDURES_ICD has no date. `icd9_code` is text here
+  # (the `mimic3_text_columns` pre-stage, in both tables), with its leading zeros.
+  _table:
+    joins:
+      ADMISSIONS: { key: hadm_id, cols: [dischtime] }
+      # Joined into the events, as for the diagnoses: some billed codes are not in the dictionary
+      # (15 of 1,582 in the CareVue subset, such as 3601, retired in 2005).
+      D_ICD_PROCEDURES: { key: icd9_code, cols: [long_title] }
+  procedure:
+    # ICD-9-CM volume 3 (OMOP vocabulary ICD9Proc), spelled as MIMIC-IV's ICD-9 procedures.
+    code: 'f"PROCEDURE//ICD//9CM//{$icd9_code ?? ''UNK''}"'
+    hadm_id: $hadm_id
+    time: $dischtime::?"%Y-%m-%d %H:%M:%S"
+    _metadata:
+      _self:
+        description: >-
+          coalesce($long_title, f"ICD-9-CM procedure code {$icd9_code ?? 'UNK'}, not in MIMIC-III's
+          D_ICD_PROCEDURES (the title of its ICD9Proc parent comes from suMEDS)")
+        # ICD-9 procedure codes take the dot after 2 digits.
+        parent_codes: >-
+          f"ICD9Proc//{$icd9_code[0:2] + '.' + $icd9_code[2:]
+          if len_chars($icd9_code) > 2 else $icd9_code}"
+
+DRGCODES:
+  _table:
+    joins:
+      ADMISSIONS: { key: hadm_id, cols: [dischtime] }
+    cols:
+      # `drg_code` is digits only, so MEDS-Extract reads it as an integer and drops the zero padding:
+      # DRG 3 must read `003`. dftly has no format specifiers, hence the prefix-and-slice.
+      _drg: "f'000{$drg_code}'[-3:]"
+      # `drg_type` is padded in the release (`APR ` for APR-DRG), so it is stripped, as the units are.
+      _drg_type: '(extract /(?s)\S(?:.*\S)?/ from $drg_type) ?? "UNK"'
+  drg:
+    code: f"DRG//{$_drg_type}//{$_drg}"
+    hadm_id: $hadm_id
+    time: $dischtime::?"%Y-%m-%d %H:%M:%S"
+    text_value: $description
+    drg_severity: $drg_severity
+    drg_mortality: $drg_mortality
+    _metadata:
+      _self:
+        # MIMIC-III has three DRG systems: `MS` (MS-DRG, from October 2007), `HCFA` (the CMS DRG
+        # grouper that MS-DRG replaced) and `APR` (APR-DRG). See "DRG" in the README.
+        parent_codes: >-
+          f"{'MS-DRG' if $_drg_type == 'MS' else 'APR-DRG' if $_drg_type == 'APR' else 'CMS-DRG' if
+          $_drg_type == 'HCFA' else $_drg_type}//{$_drg}"
+        # The DRG title is not used: it varies in spelling across rows of one DRG, and `_self` would
+        # join the variants into one multi-line description. It is in text_value.
+        description: >-
+          f"Diagnosis-related group {$_drg} ({'MS-DRG' if $_drg_type == 'MS' else 'APR-DRG' if
+          $_drg_type == 'APR' else 'CMS-DRG' if $_drg_type == 'HCFA' else $_drg_type}) assigned to the
+          hospital admission (MIMIC-III DRGCODES, drg_type {$_drg_type}); the DRG title is in
+          text_value"
+
+CPTEVENTS:
+  # Timed at discharge, like the other billing codes: `chartdate` is mostly null, and where set it
+  # is the day the billed service happened, not when the code was assigned.
+  _table:
+    joins:
+      ADMISSIONS: { key: hadm_id, cols: [dischtime] }
+    cols:
+      # A CPT code has five characters. A column of digit-only codes is read as an integer, which
+      # drops leading zeros (`00100` becomes 100); padding a digit string shorter than five back to
+      # five restores them and leaves any other code as it is.
+      _cpt: >-
+        ((extract /\d{5}$/ from f"00000{$cpt_cd}") if /^\d{1,4}$/ in $cpt_cd::str else $cpt_cd::str)
+  cpt:
+    code: f"CPT//{$_cpt}"
+    hadm_id: $hadm_id
+    time: $dischtime::?"%Y-%m-%d %H:%M:%S"
+    _metadata:
+      _self:
+        # MIMIC-III distributes no CPT titles (for licensing reasons); the section headers come with
+        # each row and depend on the code alone.
+        description: >-
+          f"Current Procedural Terminology (CPT) code {$_cpt} billed for the hospital admission;
+          section: {$sectionheader ?? 'UNK'}; subsection: {$subsectionheader ?? 'UNK'} (MIMIC-III
+          CPTEVENTS.cpt_cd, sectionheader, subsectionheader)"
+        parent_codes: f"CPT4//{$_cpt}"
+
+LABEVENTS:
+  _table:
+    cols:
+      # The unit as the code's last segment: stripped of surrounding whitespace, and `UNK` where it
+      # is missing or blank, as MEDS-Extract compares units when it writes `codes.parquet`
+      # (stripped, blanks dropped), so ` mg/dL` and `mg/dL` give one code. dftly 0.7 has no strip
+      # function, so the extract takes the text from the first to the last non-whitespace character
+      # (`(?s)` lets it span line breaks), which is null when there is none. The same helper gives
+      # the unit segment of every other code that ends in a unit.
+      _value_unit: '(extract /(?s)\S(?:.*\S)?/ from $valueuom) ?? "UNK"'
+  # `LAB//RESULT//<itemid>//<unit>`, as MIMIC-IV's lab results: MIMIC-III and MIMIC-IV share the
+  # hospital laboratory's item ids (D_LABITEMS, 50xxx), so a lab code means the same in both.
+  # MIMIC-III records only `charttime`, when the specimen was drawn (MIMIC-IV times its results at
+  # `storetime`, when they were available); see "Event timing" in the README.
+  lab:
+    code: 'f"LAB//RESULT//{$itemid ?? ''UNK''}//{$_value_unit}"'
+    hadm_id: $hadm_id
+    time: $charttime::?"%Y-%m-%d %H:%M:%S"
+    numeric_value: $valuenum
+    text_value: $value
+    _metadata:
+      D_LABITEMS:
+        itemid: $itemid
+        description: $label
+        # MIMIC-III's lab dictionary carries the LOINC code itself (null where it has none, which
+        # gives no parent).
+        parent_codes: f"LOINC//{$loinc_code}"
+      # The unit of numeric_value, as recorded (MEDS-Extract strips it). It is also the code's last
+      # segment, so it is one value per code; a null or blank valueuom (code `//UNK`) leaves the
+      # unit null.
+      _self:
+        unit: $valueuom
+
+PRESCRIPTIONS:
+  _table:
+    cols:
+      # An NDC is 11 digits and often starts with zeros. MEDS-Extract types each CSV column from the
+      # whole file, so where every `ndc` is digits it is read as an integer and the zeros are gone
+      # (`00006494300` -> 6494300). Padding a digit string shorter than 11 back to 11 restores them,
+      # and leaves an 11-digit string as it is. `0` (and null) is MIMIC's "no NDC on this line"
+      # (every BASE diluent row carries it), which gives no parent.
+      _ndc11: >-
+        ((extract /\d{11}$/ from f"00000000000{$ndc}") if /^\d{1,10}$/ in $ndc::str else $ndc::str)
+        if ($ndc::str ?? '0') != '0'
+      # The dose unit as the start code's last segment, stripped; `UNK` if missing or blank (see
+      # LABEVENTS).
+      _dose_unit: '(extract /(?s)\S(?:.*\S)?/ from $dose_unit_rx) ?? "UNK"'
+  # An interval is two codes, `MEDICATION//START//...` and `MEDICATION//END//...` (alignEHR#53).
+  # Both carry the drug and the route, which say which order it is; only the start ends in the dose
+  # unit, the unit of its value. Drop that last part and swap START for END to pair them. MIMIC-III
+  # records the start and end as dates, which parse to midnight; see "Event timing" in the README.
+  prescription_start:
+    code: f"MEDICATION//START//{$drug}//{$route ?? 'UNK'}//{$_dose_unit}"
+    time: $startdate::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    icustay_id: $icustay_id
+    # `dose_val_rx` is text: a range (`1-2`) or other non-number gives no numeric value.
+    numeric_value: $dose_val_rx::?float
+    _metadata:
+      _self:
+        description: >-
+          f"Prescription start: {$drug}; route: {$route ?? 'UNK'}; dose unit: {$_dose_unit} (MIMIC-III
+          PRESCRIPTIONS.drug, route, dose_unit_rx; numeric_value is PRESCRIPTIONS.dose_val_rx)"
+        # The unit of numeric_value (dose_val_rx), as recorded; also the code's last segment.
+        unit: $dose_unit_rx
+        parent_codes: 'f"NDC//{$_ndc11}" if $_ndc11 == $_ndc11'
+  prescription_stop:
+    code: f"MEDICATION//END//{$drug}//{$route ?? 'UNK'}"
+    time: $enddate::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    icustay_id: $icustay_id
+    _metadata:
+      _self:
+        description: >-
+          f"Prescription end: {$drug}; route: {$route ?? 'UNK'} (MIMIC-III PRESCRIPTIONS.drug, route)"
+        # The same NDC parents as the matching start code.
+        parent_codes: 'f"NDC//{$_ndc11}" if $_ndc11 == $_ndc11'
+
+SERVICES:
+  service:
+    code: 'f"SERVICE//{$curr_service ?? ''UNK''}"'
+    time: $transfertime::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    _metadata:
+      _self:
+        description: >-
+          f"Hospital service the patient was transferred to: {$curr_service ?? 'UNK'} (MIMIC-III
+          SERVICES.curr_service)"
+
+TRANSFERS:
+  transfer:
+    # MIMIC-III records a care unit only for ICU locations (`curr_careunit`); a ward and the
+    # discharge rows have none, which gives `UNK`. See "Transfers" in the README.
+    code: 'f"TRANSFER_TO//{$eventtype ?? ''UNK''}//{$curr_careunit ?? ''UNK''}"'
+    time: $intime::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    icustay_id: $icustay_id
+    _metadata:
+      _self:
+        description: >-
+          f"Transfer event: {'admission to the hospital' if $eventtype == 'admit' else 'transfer within
+          the hospital' if $eventtype == 'transfer' else 'discharge from the hospital' if $eventtype ==
+          'discharge' else ($eventtype ?? 'UNK')} (MIMIC-III TRANSFERS.eventtype); ICU care unit:
+          {$curr_careunit ?? 'UNK (not an ICU)'} (TRANSFERS.curr_careunit)"
+
+ICUSTAYS:
+  icu_admission:
+    code: 'f"ICU_ADMISSION//{$first_careunit ?? ''UNK''}"'
+    time: $intime::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    icustay_id: $icustay_id
+    _metadata:
+      _self:
+        description: >-
+          f"ICU stay start; first ICU care unit: {$first_careunit ?? 'UNK'} (MIMIC-III
+          ICUSTAYS.first_careunit)"
+  icu_discharge:
+    code: 'f"ICU_DISCHARGE//{$last_careunit ?? ''UNK''}"'
+    time: $outtime::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    icustay_id: $icustay_id
+    _metadata:
+      _self:
+        description: >-
+          f"ICU stay end; last ICU care unit: {$last_careunit ?? 'UNK'} (MIMIC-III
+          ICUSTAYS.last_careunit)"
+
+CHARTEVENTS:
+  # `ICU_CHART//<itemid>//<unit>`, as MIMIC-IV: values charted at the ICU bedside (vital signs,
+  # scores, assessments, device settings), not hospital lab results. CareVue item ids are below
+  # 220000, MetaVision ones (full MIMIC-III only) from 220000, as in MIMIC-IV.
+  _table:
+    cols:
+      # The unit as the code's last segment, stripped; `UNK` if missing or blank (see LABEVENTS).
+      _value_unit: '(extract /(?s)\S(?:.*\S)?/ from $valueuom) ?? "UNK"'
+  event:
+    # Rows marked as charted in error (`error` = 1, MetaVision only; null for CareVue) give a null
+    # code and are dropped. `stopped` (CareVue's `D/C'd` / `NotStopd`) is a status, not an error,
+    # and the row is kept. `error` is cast to text because a column with no value at all (the
+    # CareVue subset) is read as text and a full one as an integer.
+    code: >-
+      f"ICU_CHART//{$itemid ?? 'UNK'}//{$_value_unit}" if ($error::str ?? "0") != "1"
+    time: $charttime::?"%Y-%m-%d %H:%M:%S"
+    numeric_value: $valuenum
+    text_value: $value
+    hadm_id: $hadm_id
+    icustay_id: $icustay_id
+    _metadata:
+      D_ITEMS:
+        itemid: $itemid
+        description: $label
+      # The charted unit, also the code's last segment.
+      _self:
+        unit: $valueuom
+
+OUTPUTEVENTS:
+  _table:
+    cols:
+      # The unit as the code's last segment, stripped; `UNK` if missing or blank (see LABEVENTS).
+      _value_unit: '(extract /(?s)\S(?:.*\S)?/ from $valueuom) ?? "UNK"'
+  output:
+    # Rows flagged `iserror` = 1 are dropped (null code), as in CHARTEVENTS.
+    code: >-
+      f"SUBJECT_FLUID_OUTPUT//{$itemid ?? 'UNK'}//{$_value_unit}" if ($iserror::str ?? "0") != "1"
+    time: $charttime::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    icustay_id: $icustay_id
+    numeric_value: $value
+    _metadata:
+      D_ITEMS:
+        itemid: $itemid
+        description: $label
+      _self:
+        unit: $valueuom
+
+INPUTEVENTS_CV:
+  # CareVue charts an input at one time, `charttime`, with the amount given since the last charting
+  # and the rate running at that time; it has no start and end. So each row gives up to two
+  # point events, `INFUSION//AMOUNT//<itemid>//<amountuom>` (numeric_value: amount) and
+  # `INFUSION//RATE//<itemid>//<rateuom>` (numeric_value: rate), and a row without an amount or
+  # rate gives no event of that kind. They share the `INFUSION` family with the MetaVision
+  # interval codes below and MIMIC-IV's. See "Inputs" in the README.
+  _table:
+    cols:
+      _amount_unit: '(extract /(?s)\S(?:.*\S)?/ from $amountuom) ?? "UNK"'
+      _rate_unit: '(extract /(?s)\S(?:.*\S)?/ from $rateuom) ?? "UNK"'
+  input_amount:
+    code: >-
+      f"INFUSION//AMOUNT//{$itemid ?? 'UNK'}//{$_amount_unit}" if ($amount::str ?? "") != ""
+    time: $charttime::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    icustay_id: $icustay_id
+    order_id: $orderid
+    link_order_id: $linkorderid
+    numeric_value: $amount
+    _metadata:
+      D_ITEMS:
+        itemid: $itemid
+        description: $label
+      _self:
+        unit: $amountuom
+  input_rate:
+    code: >-
+      f"INFUSION//RATE//{$itemid ?? 'UNK'}//{$_rate_unit}" if ($rate::str ?? "") != ""
+    time: $charttime::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    icustay_id: $icustay_id
+    order_id: $orderid
+    link_order_id: $linkorderid
+    numeric_value: $rate
+    _metadata:
+      D_ITEMS:
+        itemid: $itemid
+        description: $label
+      _self:
+        unit: $rateuom
+
+INPUTEVENTS_MV:
+  # MetaVision inputs (full MIMIC-III and the demo; empty in the CareVue subset), as MIMIC-IV's
+  # `icu/inputevents`: an infusion is two codes, `INFUSION//START//<itemid>//<rateuom>` (value: the
+  # rate) and `INFUSION//END//<itemid>//<amountuom>` (value: the amount given), alignEHR#53. `UNK`
+  # marks a start without a rate (a bolus).
+  _table:
+    cols:
+      _rate_unit: '(extract /(?s)\S(?:.*\S)?/ from $rateuom) ?? "UNK"'
+      _amount_unit: '(extract /(?s)\S(?:.*\S)?/ from $amountuom) ?? "UNK"'
+  input_start:
+    code: f"INFUSION//START//{$itemid}//{$_rate_unit}"
+    time: $starttime::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    icustay_id: $icustay_id
+    order_id: $orderid
+    link_order_id: $linkorderid
+    numeric_value: $rate
+    ordercategorydescription: $ordercategorydescription
+    _metadata:
+      D_ITEMS:
+        itemid: $itemid
+        description: $label
+      _self:
+        unit: $rateuom
+  input_end:
+    code: f"INFUSION//END//{$itemid}//{$_amount_unit}"
+    time: $endtime::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    icustay_id: $icustay_id
+    order_id: $orderid
+    link_order_id: $linkorderid
+    numeric_value: $amount
+    ordercategorydescription: $ordercategorydescription
+    statusdescription: $statusdescription
+    _metadata:
+      D_ITEMS:
+        itemid: $itemid
+        description: $label
+      _self:
+        unit: $amountuom
+  subject_weight:
+    # No unit in the code: `kg` is the code's `unit` in codes.parquet, as in MIMIC-IV.
+    code: SUBJECT_WEIGHT_AT_INFUSION
+    time: $starttime::?"%Y-%m-%d %H:%M:%S"
+    numeric_value: $patientweight
+    _metadata:
+      _self:
+        description: >-
+          "Patient weight in kilograms, recorded with an ICU infusion (MIMIC-III
+          INPUTEVENTS_MV.patientweight)"
+        # Not in the data: the MIMIC-III documentation of INPUTEVENTS_MV.patientweight gives it in
+        # kilograms, written as the UCUM code `kg`.
+        unit: "'kg'"
+
+PROCEDUREEVENTS_MV:
+  # MetaVision procedures (full MIMIC-III and the demo; empty in the CareVue subset), as MIMIC-IV's
+  # `icu/procedureevents`.
+  start:
+    code: 'f"PROCEDURE//START//{$itemid ?? ''UNK''}"'
+    time: $starttime::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    icustay_id: $icustay_id
+    _metadata:
+      D_ITEMS:
+        itemid: $itemid
+        description: $label
+  end:
+    code: 'f"PROCEDURE//END//{$itemid ?? ''UNK''}"'
+    time: $endtime::?"%Y-%m-%d %H:%M:%S"
+    hadm_id: $hadm_id
+    icustay_id: $icustay_id
+    _metadata:
+      D_ITEMS:
+        itemid: $itemid
+        description: $label

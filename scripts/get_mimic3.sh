@@ -64,7 +64,9 @@ if [[ $DEMO -eq 1 ]]; then
   KEY=demo
   [[ "$DEST" == "$PWD/mimic3-carevue-1.4" ]] && DEST="$PWD/mimiciii-demo-1.4"
 else
-  # The bucket names of the ETL's spec (`dataset_key=`): `dataset` is the full release.
+  # The bucket names of the download spec below: `dataset` is the full release (the `dataset` bucket
+  # of the ETL's MIMIC-III spec), `carevue` the CareVue subset (the `dataset` bucket of its
+  # MIMIC-III-CareVue spec).
   if [[ $FULL -eq 1 ]]; then
     KEY=dataset
     [[ "$DEST" == "$PWD/mimic3-carevue-1.4" ]] && DEST="$PWD/mimiciii-1.4"
@@ -91,7 +93,8 @@ excludes=("checksum_md5_*")
 exclude_yaml=""
 for g in "${excludes[@]}"; do exclude_yaml+="        - \"$g\""$'\n'; done
 
-# A spec holding only a `sources:` block, in the shape the ETL's messy.yaml will use.
+# A spec holding only a `sources:` block, in the shape of the ETL's specs (messy.yaml and
+# messy_carevue.yaml), with the three releases side by side.
 cat > "$SPEC" <<EOF
 sources:
   dataset_version:
