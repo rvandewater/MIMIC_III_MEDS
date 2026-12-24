@@ -315,8 +315,31 @@ Each prints how the statistics changed against the committed baseline before ove
 
 ## Citation
 
-If you use this package, cite it through this repository, and cite the dataset you built through
-PhysioNet:
+If you use this package, cite this software and the MIMIC-III release you built with it.
+
+**This ETL.** Every GitHub release of this repository is archived on [Zenodo](https://zenodo.org/); the DOI that
+covers all versions will be added here after the first archived release. GitHub's *Cite this repository* button
+reads [`CITATION.cff`](https://github.com/rvandewater/MIMIC_III_MEDS/blob/main/CITATION.cff).
+
+```bibtex
+@software{vandewater2026mimiciiimeds,
+  author = {van de Water, Robin},
+  title = {{MIMIC-III-MEDS}: a {MEDS-Extract} {ETL} for {MIMIC-III}},
+  year = {2026},
+  url = {https://github.com/rvandewater/MIMIC_III_MEDS}
+}
+```
+
+**The dataset**, as its PhysioNet page asks. Cite the release you built (the full database, the
+[CareVue subset](https://physionet.org/content/mimic3-carevue/1.4/), whose page also asks you to cite the full
+database as its parent, or the [demo](https://physionet.org/content/mimiciii-demo/1.4/)), the original publication
+and PhysioNet's standard citation:
+
+- Johnson, A., Pollard, T., & Mark, R. (2016). MIMIC-III Clinical Database (version 1.4). PhysioNet. RRID:SCR_007345. <https://doi.org/10.13026/C2XW26>
+- Johnson, A., Pollard, T., & Mark, R. (2022). MIMIC-III Clinical Database CareVue subset (version 1.4). PhysioNet. RRID:SCR_007345. <https://doi.org/10.13026/8a4q-w170>
+- Johnson, A., Pollard, T., & Mark, R. (2019). MIMIC-III Clinical Database Demo (version 1.4). PhysioNet. RRID:SCR_007345. <https://doi.org/10.13026/C2HM2Q>
+- Johnson, A. E. W., Pollard, T. J., Shen, L., Lehman, L. H., Feng, M., Ghassemi, M., Moody, B., Szolovits, P., Celi, L. A., & Mark, R. G. (2016). MIMIC-III, a freely accessible critical care database. Scientific Data, 3, 160035. <https://doi.org/10.1038/sdata.2016.35>
+- Pollard, T., Moody, B. E., Lehman, L., Gow, B., Fernandes, C., Xie, C., Johnson, A., Mark, R. G., & Heldt, T. (2026). PhysioNet as a global platform for biomedical research. Nature Health, 1(8), 792–795. <https://doi.org/10.1038/s44360-026-00096-z>
 
 ```bibtex
 @misc{PhysioNet-mimic3-carevue-1.4,
@@ -339,6 +362,16 @@ PhysioNet:
   url = {https://doi.org/10.13026/C2XW26}
 }
 
+@misc{PhysioNet-mimiciii-demo-1.4,
+  author = {Johnson, Alistair and Pollard, Tom and Mark, Roger},
+  title = {{MIMIC-III Clinical Database Demo}},
+  publisher = {PhysioNet},
+  year = {2019},
+  note = {Version 1.4},
+  doi = {10.13026/C2HM2Q},
+  url = {https://doi.org/10.13026/C2HM2Q}
+}
+
 @article{johnson2016mimic,
   title = {{MIMIC-III}, a freely accessible critical care database},
   author = {Johnson, Alistair E. W. and Pollard, Tom J. and Shen, Lu and Lehman, Li-wei H. and Feng, Mengling and Ghassemi, Mohammad and Moody, Benjamin and Szolovits, Peter and Celi, Leo Anthony and Mark, Roger G.},
@@ -347,6 +380,17 @@ PhysioNet:
   pages = {160035},
   year = {2016},
   doi = {10.1038/sdata.2016.35}
+}
+
+@article{pollard2026physionet,
+  author = {Pollard, Tom and Moody, Benjamin and Lehman, Li-wei and Gow, Brian and Fernandes, Chrystinne and Xie, Chen and Johnson, Alistair and Mark, Roger and Heldt, Thomas},
+  title = {{PhysioNet} as a global platform for biomedical research},
+  journal = {Nature Health},
+  volume = {1},
+  number = {8},
+  pages = {792--795},
+  year = {2026},
+  doi = {10.1038/s44360-026-00096-z}
 }
 ```
 
