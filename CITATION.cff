@@ -1,10 +1,124 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below, and cite the MIMIC-III release you built through PhysioNet."
 title: "MIMIC-III MEDS ETL"
+message: >-
+  If you use this software, please cite it using the metadata from this file, and cite the
+  dataset it processes as listed under references.
+type: software
 authors:
   - family-names: "van de Water"
     given-names: "Robin Philippus"
     orcid: "https://orcid.org/0000-0002-2895-4872"
-url: "https://github.com/rvandewater/MIMIC_III_MEDS"
+    email: "robin.vandewater@hpi.de"
 repository-code: "https://github.com/rvandewater/MIMIC_III_MEDS"
-license: "MIT"
+url: "https://github.com/rvandewater/MIMIC_III_MEDS"
+abstract: >-
+  A MEDS-Extract ETL for MIMIC-III v1.4: the full release, its CareVue subset and the open demo. The package registers MESSY configuration files that map the raw MIMIC-III tables to the MEDS format.
+keywords:
+  - "MEDS"
+  - "MEDS-Extract"
+  - "ETL"
+  - "EHR"
+  - "MIMIC-III"
+  - "MIMIC"
+  - "PhysioNet"
+  - "critical care"
+license: MIT
+references:
+  - type: data
+    title: "MIMIC-III Clinical Database"
+    authors:
+      - family-names: Johnson
+        given-names: Alistair
+      - family-names: Pollard
+        given-names: Tom
+      - family-names: Mark
+        given-names: Roger
+    publisher:
+      name: PhysioNet
+    version: "1.4"
+    year: 2016
+    doi: 10.13026/C2XW26
+  - type: data
+    title: "MIMIC-III Clinical Database CareVue subset"
+    authors:
+      - family-names: Johnson
+        given-names: Alistair
+      - family-names: Pollard
+        given-names: Tom
+      - family-names: Mark
+        given-names: Roger
+    publisher:
+      name: PhysioNet
+    version: "1.4"
+    year: 2022
+    doi: 10.13026/8a4q-w170
+  - type: data
+    title: "MIMIC-III Clinical Database Demo"
+    authors:
+      - family-names: Johnson
+        given-names: Alistair
+      - family-names: Pollard
+        given-names: Tom
+      - family-names: Mark
+        given-names: Roger
+    publisher:
+      name: PhysioNet
+    version: "1.4"
+    year: 2019
+    doi: 10.13026/C2HM2Q
+  - type: article
+    title: "MIMIC-III, a freely accessible critical care database"
+    authors:
+      - family-names: "Johnson"
+        given-names: "Alistair E. W."
+      - family-names: "Pollard"
+        given-names: "Tom J."
+      - family-names: "Shen"
+        given-names: "Lu"
+      - family-names: "Lehman"
+        given-names: "Li-wei H."
+      - family-names: "Feng"
+        given-names: "Mengling"
+      - family-names: "Ghassemi"
+        given-names: "Mohammad"
+      - family-names: "Moody"
+        given-names: "Benjamin"
+      - family-names: "Szolovits"
+        given-names: "Peter"
+      - family-names: "Celi"
+        given-names: "Leo Anthony"
+      - family-names: "Mark"
+        given-names: "Roger G."
+    journal: "Scientific Data"
+    volume: 3
+    start: 160035
+    year: 2016
+    doi: 10.1038/sdata.2016.35
+  - type: article
+    title: "PhysioNet as a global platform for biomedical research"
+    authors:
+      - family-names: Pollard
+        given-names: Tom
+      - family-names: Moody
+        given-names: Benjamin
+      - family-names: Lehman
+        given-names: Li-wei
+      - family-names: Gow
+        given-names: Brian
+      - family-names: Fernandes
+        given-names: Chrystinne
+      - family-names: Xie
+        given-names: Chen
+      - family-names: Johnson
+        given-names: Alistair
+      - family-names: Mark
+        given-names: Roger
+      - family-names: Heldt
+        given-names: Thomas
+    journal: "Nature Health"
+    volume: 1
+    issue: 8
+    start: 792
+    end: 795
+    year: 2026
+    doi: 10.1038/s44360-026-00096-z

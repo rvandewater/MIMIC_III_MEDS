@@ -1,0 +1,54 @@
+{
+  "title": "MIMIC-III-MEDS: a MEDS-Extract ETL for MIMIC-III",
+  "upload_type": "software",
+  "description": "<p>A MEDS-Extract ETL for MIMIC-III v1.4: the full release, its CareVue subset and the open demo. The package registers MESSY configuration files that map the raw MIMIC-III tables to the MEDS format.</p>",
+  "creators": [
+    {
+      "name": "van de Water, Robin",
+      "orcid": "0000-0002-2895-4872"
+    }
+  ],
+  "license": "mit",
+  "keywords": [
+    "MEDS",
+    "MEDS-Extract",
+    "ETL",
+    "EHR",
+    "MIMIC-III",
+    "MIMIC",
+    "PhysioNet",
+    "critical care"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.13026/C2XW26",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "10.13026/8a4q-w170",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "10.13026/C2HM2Q",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "10.1038/sdata.2016.35",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.1038/s44360-026-00096-z",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "publication-article"
+    }
+  ]
+}

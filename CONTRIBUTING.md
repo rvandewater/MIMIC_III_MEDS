@@ -147,7 +147,8 @@ git push origin main "$VERSION"
 ```
 
 The tag workflow rejects mismatched versions, then publishes the distributions
-to PyPI and creates the GitHub release.
+to PyPI and creates the GitHub release. Zenodo archives each GitHub release, with the metadata in
+[`.zenodo.json`](.zenodo.json).
 
 ```bash
 uv sync --extra tests
