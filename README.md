@@ -6,6 +6,7 @@
 ![python](https://img.shields.io/badge/python-%3E%3D3.11.4%2C%20%3C3.14-blue?logo=python&logoColor=white)
 [![license](https://img.shields.io/badge/License-MIT-green.svg?labelColor=gray)](https://github.com/rvandewater/MIMIC_III_MEDS#license)
 ![Static Badge](https://img.shields.io/badge/MEDS-0.4.1-blue)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25602553.svg)](https://doi.org/10.5281/zenodo.25602553)
 
 A [MEDS-Extract](https://github.com/mmcdermott/MEDS_extract) ETL that converts
 [MIMIC-III](https://physionet.org/content/mimiciii/1.4/) v1.4 (critical care data from the Beth
@@ -317,16 +318,18 @@ Each prints how the statistics changed against the committed baseline before ove
 
 If you use this package, cite this software and the MIMIC-III release you built with it.
 
-**This ETL.** Every GitHub release of this repository is archived on [Zenodo](https://zenodo.org/); the DOI that
-covers all versions will be added here after the first archived release. GitHub's *Cite this repository* button
-reads [`CITATION.cff`](https://github.com/rvandewater/MIMIC_III_MEDS/blob/main/CITATION.cff).
+**This ETL.** Every GitHub release of this repository is archived on [Zenodo](https://zenodo.org/); the DOI
+[10.5281/zenodo.25602553](https://doi.org/10.5281/zenodo.25602553) covers all versions and always resolves to the
+latest one. GitHub's *Cite this repository* button reads [`CITATION.cff`](https://github.com/rvandewater/MIMIC_III_MEDS/blob/main/CITATION.cff).
 
 ```bibtex
 @software{vandewater2026mimiciiimeds,
   author = {van de Water, Robin},
   title = {{MIMIC-III-MEDS}: a {MEDS-Extract} {ETL} for {MIMIC-III}},
   year = {2026},
-  url = {https://github.com/rvandewater/MIMIC_III_MEDS}
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25602553},
+  url = {https://doi.org/10.5281/zenodo.25602553}
 }
 ```
 
